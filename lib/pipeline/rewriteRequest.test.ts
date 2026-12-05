@@ -1,0 +1,105 @@
+import { describe, expect, it, vi } from "vitest";
+import type { CallClaude } from "@/lib/claude";
+import type { Experience } from "@/lib/types";
+import { rewriteFromRequest } from "./rewriteRequest";
+
+// Fictional person and employer.
+const experiences: Experience[] = [
+  {
+    id: "exp-cafe",
+    type: "experience",
+    title: "Barista",
+    organization: "Juniper Street Cafe",
+    startDate: "2024-05",
+    endDate: null,
+    bullets: [{ id: "cafe-1", text: "Ran the register during weekend shifts" }],
+  },
+];
+
+const jobDescription =
+  "Front desk associate: greet guests, handle payments, and onboard new staff.";
+
+const validResponse = {
+  items: [
+    {
+      id: "exp-cafe",
+      bullets: [
+        { id: "cafe-1", rewritten: "Handled payments during weekend shifts" },
+      ],
+    },
+  ],
+};
+
+function claudeReturns(response: unknown) {
+  return vi.fn<CallClaude>(async () => JSON.stringify(response));
+}
+
+describe("rewriteFromRequest — valid input", () => {
+  it("runs the rewrite and returns its result", async () => {
+    const callClaude = claudeReturns(validResponse);
+
+    const outcome = await rewriteFromRequest(
+      { experiences, jobDescription },
+      callClaude,
+    );
+
+    expect(callClaude).toHaveBeenCalledTimes(1);
+    expect(outcome).toEqual({
+      ok: true,
+      result: {
+        items: [
+          {
+            id: "exp-cafe",
+            bullets: [
+              {
+                id: "cafe-1",
+                original: "Ran the register during weekend shifts",
+                rewritten: "Handled payments during weekend shifts",
+                flagged: false,
+              },
+            ],
+          },
+        ],
+      },
+    });
+  });
+});
+
+describe("rewriteFromRequest — invalid input", () => {
+  it.each([
+    ["input that is not an object", "not an object"],
+    ["missing experiences", { jobDescription }],
+    ["an empty selection", { experiences: [], jobDescription }],
+    [
+      "an experience that fails the schema",
+      { experiences: [{ ...experiences[0], bullets: [] }], jobDescription },
+    ],
+    ["a missing job description", { experiences }],
+    ["a blank job description", { experiences, jobDescription: "   " }],
+  ])("returns an error without calling Claude for %s", async (_, input) => {
+    const callClaude = claudeReturns(validResponse);
+
+    const outcome = await rewriteFromRequest(input, callClaude);
+
+    expect(outcome.ok).toBe(false);
+    expect(callClaude).not.toHaveBeenCalled();
+  });
+});
+
+describe("rewriteFromRequest — Claude call fails", () => {
+  it("returns an error instead of throwing", async () => {
+    const callClaude = vi.fn<CallClaude>(async () => {
+      throw new Error("Claude refused the request (category: unknown)");
+    });
+
+    const outcome = await rewriteFromRequest(
+      { experiences, jobDescription },
+      callClaude,
+    );
+
+    expect(outcome).toEqual({
+      ok: false,
+      error: "Claude refused the request (category: unknown)",
+    });
+  });
+});
