@@ -47,7 +47,7 @@ Every step is its own commit, named `test(scope): [red] …` → `feat(scope): [
 |---|---|
 | Reflection (Yang) | [`docs/reflection.md`](docs/reflection.md) |
 | Annotated session logs | [04](docs/session-logs/04-tdd-and-plan-mode.txt): TDD, plan mode, permissions. [05](docs/session-logs/05-rewriter-tdd.txt): `/compact`, syncing with a teammate, rewriter TDD. [06](docs/session-logs/06-continue.txt): `--continue`. Each has a header explaining its tags. |
-| All session logs | [`docs/session-logs/`](docs/session-logs/): 01–03 and 07–08 (`08-experience-selector`) by Yanni, 04–06 by Yang. Logs 08 (`08-tdd-issue-run1`) to 11 belong to the skill and MCP assignment below. |
+| All session logs | [`docs/session-logs/`](docs/session-logs/): 01–03 and 07–08 (`08-experience-selector`) by Yanni, 04–06 by Yang. Logs 08 (`08-tdd-issue-run1`) to 13 belong to the skill and MCP assignment below. |
 
 ## For graders: custom skill and MCP assignment
 
@@ -75,7 +75,7 @@ Every step is its own commit, named `test(scope): [red] …` → `feat(scope): [
 
 ### Part 3: Retrospective
 
-[`docs/retrospective.md`](docs/retrospective.md)
+[`docs/retrospective.md`](docs/retrospective.md). Drafted from logs 08–11 in [log 12](docs/session-logs/12-retrospective-and-readme.txt), which also built this grader map. In [log 13](docs/session-logs/13-retrospective-fixes.txt) it was checked against the logs and corrected after a review.
 
 ## Running it locally
 
