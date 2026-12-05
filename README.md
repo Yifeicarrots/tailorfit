@@ -47,7 +47,35 @@ Every step is its own commit, named `test(scope): [red] …` → `feat(scope): [
 |---|---|
 | Reflection (Yang) | [`docs/reflection.md`](docs/reflection.md) |
 | Annotated session logs | [04](docs/session-logs/04-tdd-and-plan-mode.txt): TDD, plan mode, permissions. [05](docs/session-logs/05-rewriter-tdd.txt): `/compact`, syncing with a teammate, rewriter TDD. [06](docs/session-logs/06-continue.txt): `--continue`. Each has a header explaining its tags. |
-| All session logs | [`docs/session-logs/`](docs/session-logs/): 01–03 and 07 by Yanni, 04–06 by Yang |
+| All session logs | [`docs/session-logs/`](docs/session-logs/): 01–03 and 07–08 (`08-experience-selector`) by Yanni, 04–06 by Yang. Logs 08 (`08-tdd-issue-run1`) to 11 belong to the skill and MCP assignment below. |
+
+## For graders: custom skill and MCP assignment
+
+### Part 1: Custom skill, `/tdd-issue`
+
+`/tdd-issue <issue-number>` works one GitHub issue end to end with this repo's strict TDD and commit rules. It reads the issue, checks for existing work, plans and waits for approval, does red → green → refactor for `lib/` code, adds any `app/` glue, verifies, and asks before commenting, closing or pushing.
+
+| Requirement | Where |
+|---|---|
+| Skill file with metadata (`name`, `description`) | [`.claude/skills/tdd-issue/SKILL.md`](.claude/skills/tdd-issue/SKILL.md) (v2, current) |
+| v1 | [`.claude/skills/tdd-issue/v1/SKILL.md`](.claude/skills/tdd-issue/v1/SKILL.md): [`eb0f47f`](https://github.com/Yifeicarrots/tailorfit/commit/eb0f47f) |
+| v1 → v2: what changed and why | [`.claude/skills/tdd-issue/CHANGELOG.md`](.claude/skills/tdd-issue/CHANGELOG.md): 8 changes, each tied to a problem in run 1. v2: [`04e3ecd`](https://github.com/Yifeicarrots/tailorfit/commit/04e3ecd). The changelog also lists v3 candidates found in runs 2 and 3. |
+| Run 1 (v1): #6 rewriter Server Action | [Log 08](docs/session-logs/08-tdd-issue-run1.txt) |
+| Run 2 (v2): #4 selector eval harness, new work | [Log 09](docs/session-logs/09-selector-eval-harness.txt): 5 red → green cycles, 24 tests, [`402a7fa`](https://github.com/Yifeicarrots/tailorfit/commit/402a7fa)…[`d0eefd6`](https://github.com/Yifeicarrots/tailorfit/commit/d0eefd6), [issue comment](https://github.com/Yifeicarrots/tailorfit/issues/4#issuecomment-7433062769) |
+| Run 3 (v2): #6 close-out, mostly done | [Log 10](docs/session-logs/10-rewriter-closeout.txt): v2's existing-work check marked 8 of 9 items done. 1 commit, [`6e347e1`](https://github.com/Yifeicarrots/tailorfit/commit/6e347e1), [issue comment](https://github.com/Yifeicarrots/tailorfit/issues/6#issuecomment-7443110430) |
+
+### Part 2: MCP integration, Playwright
+
+| Requirement | Where |
+|---|---|
+| Server configuration | [`.mcp.json`](.mcp.json) (project scope, `@playwright/mcp@0.0.86`): [`7a11cdc`](https://github.com/Yifeicarrots/tailorfit/commit/7a11cdc) |
+| Setup documentation (how to reproduce) | [`docs/mcp-setup.md`](docs/mcp-setup.md): setup steps, what it enables, limits |
+| Demonstrated workflow | Browser check of sign-in, the library (validation, add, edit, reload, delete) and the review screen. [Log 11](docs/session-logs/11-playwright-demo.txt), from the prompt "Use the Playwright MCP to check the library and review screens" (about line 1725) |
+| Screenshots | [`docs/screenshots/`](docs/screenshots/), 8 images: [`8916788`](https://github.com/Yifeicarrots/tailorfit/commit/8916788) |
+
+### Part 3: Retrospective
+
+[`docs/retrospective.md`](docs/retrospective.md)
 
 ## Running it locally
 
