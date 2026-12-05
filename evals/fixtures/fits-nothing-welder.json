@@ -1,0 +1,128 @@
+{
+  "name": "fits-nothing-welder",
+  "library": [
+    {
+      "id": "exp-transit",
+      "type": "experience",
+      "title": "Data Analyst Intern",
+      "organization": "Harborview Transit Authority",
+      "startDate": "2025-06",
+      "endDate": "2025-08",
+      "bullets": [
+        {
+          "id": "exp-transit-b1",
+          "text": "Built weekly ridership dashboards in SQL and Tableau for the service planning team"
+        },
+        {
+          "id": "exp-transit-b2",
+          "text": "Cleaned three years of fare-card data and documented the steps for the next intern"
+        },
+        {
+          "id": "exp-transit-b3",
+          "text": "Presented a bus route on-time analysis to 12 planners and managers"
+        }
+      ]
+    },
+    {
+      "id": "exp-lab",
+      "type": "experience",
+      "title": "Undergraduate Research Assistant",
+      "organization": "Lindell University Wetlands Lab",
+      "startDate": "2024-01",
+      "endDate": "2025-05",
+      "bullets": [
+        {
+          "id": "exp-lab-b1",
+          "text": "Wrote Python scripts to merge water-quality readings from 8 field sensors"
+        },
+        {
+          "id": "exp-lab-b2",
+          "text": "Ran regression models in R and made figures for a lab poster"
+        },
+        {
+          "id": "exp-lab-b3",
+          "text": "Collected field samples twice a week during the spring season"
+        }
+      ]
+    },
+    {
+      "id": "exp-cafe",
+      "type": "experience",
+      "title": "Shift Lead",
+      "organization": "Copper Kettle Cafe",
+      "startDate": "2022-09",
+      "endDate": "2024-12",
+      "bullets": [
+        {
+          "id": "exp-cafe-b1",
+          "text": "Led shifts of 4 baristas and handled opening and closing duties"
+        },
+        {
+          "id": "exp-cafe-b2",
+          "text": "Trained new hires on the point-of-sale system and food safety rules"
+        },
+        {
+          "id": "exp-cafe-b3",
+          "text": "Built a shared spreadsheet that cut weekly scheduling time in half"
+        }
+      ]
+    },
+    {
+      "id": "exp-tutor",
+      "type": "experience",
+      "title": "Peer Tutor",
+      "organization": "Lindell University Math Center",
+      "startDate": "2023-09",
+      "endDate": "2025-05",
+      "bullets": [
+        {
+          "id": "exp-tutor-b1",
+          "text": "Tutored students in statistics and calculus in drop-in sessions"
+        },
+        {
+          "id": "exp-tutor-b2",
+          "text": "Wrote practice worksheets on probability for the center's handout library"
+        }
+      ]
+    },
+    {
+      "id": "proj-planner",
+      "type": "project",
+      "title": "Course Planner Web App",
+      "startDate": "2025-01",
+      "endDate": "2025-04",
+      "bullets": [
+        {
+          "id": "proj-planner-b1",
+          "text": "Built a course planning site with Next.js, TypeScript, and PostgreSQL"
+        },
+        {
+          "id": "proj-planner-b2",
+          "text": "Designed accessible forms and tested them with a screen reader"
+        },
+        {
+          "id": "proj-planner-b3",
+          "text": "Wrote unit tests with Vitest for the prerequisite checker"
+        }
+      ]
+    },
+    {
+      "id": "proj-trails",
+      "type": "project",
+      "title": "Trail Conditions App",
+      "startDate": "2024-06",
+      "endDate": null,
+      "bullets": [
+        {
+          "id": "proj-trails-b1",
+          "text": "Wrote a React Native app where hikers report trail conditions"
+        },
+        {
+          "id": "proj-trails-b2",
+          "text": "Added offline storage so reports sync when the phone reconnects"
+        }
+      ]
+    }
+  ],
+  "jobDescription": "Certified Structural Welder, Granite Ridge Fabrication (fictional).\n\nWe need an experienced welder for our steel fabrication shop.\n\nRequirements:\n- AWS D1.1 structural welding certification\n- 3+ years of MIG and flux-core welding on structural steel\n- Able to read blueprints and weld symbols\n- Forklift and overhead crane certification\n- Able to lift 50 lbs and work in a shop environment"
+}
