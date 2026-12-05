@@ -61,8 +61,8 @@ Every step is its own commit, named `test(scope): [red] …` → `feat(scope): [
 | v1 | [`.claude/skills/tdd-issue/v1/SKILL.md`](.claude/skills/tdd-issue/v1/SKILL.md): [`eb0f47f`](https://github.com/Yifeicarrots/tailorfit/commit/eb0f47f) |
 | v1 → v2: what changed and why | [`.claude/skills/tdd-issue/CHANGELOG.md`](.claude/skills/tdd-issue/CHANGELOG.md): 8 changes, each tied to a problem in run 1. v2: [`04e3ecd`](https://github.com/Yifeicarrots/tailorfit/commit/04e3ecd). The changelog also lists v3 candidates found in runs 2 and 3. |
 | Run 1 (v1): #6 rewriter Server Action | [Log 08](docs/session-logs/08-tdd-issue-run1.txt) |
-| Run 2 (v2): #4 selector eval harness, new work | [Log 09](docs/session-logs/09-selector-eval-harness.txt): 5 red → green cycles, 24 tests, [`402a7fa`](https://github.com/Yifeicarrots/tailorfit/commit/402a7fa)…[`d0eefd6`](https://github.com/Yifeicarrots/tailorfit/commit/d0eefd6), [issue comment](https://github.com/Yifeicarrots/tailorfit/issues/4#issuecomment-7433062769) |
-| Run 3 (v2): #6 close-out, mostly done | [Log 10](docs/session-logs/10-rewriter-closeout.txt): v2's existing-work check marked 8 of 9 items done. 1 commit, [`6e347e1`](https://github.com/Yifeicarrots/tailorfit/commit/6e347e1), [issue comment](https://github.com/Yifeicarrots/tailorfit/issues/6#issuecomment-7443110430) |
+| Run 2 (v2): #4 selector eval harness, new work | [Log 09](docs/session-logs/09-selector-eval-harness.txt): 5 red → green cycles, 24 tests, [`402a7fa`](https://github.com/Yifeicarrots/tailorfit/commit/402a7fa)…[`d0eefd6`](https://github.com/Yifeicarrots/tailorfit/commit/d0eefd6), [issue comment](https://github.com/Yifeicarrots/tailorfit/issues/4#issuecomment-7433062769) ([screenshot](docs/screenshots/skill-run2-issue4-comment.png)) |
+| Run 3 (v2): #6 close-out, mostly done | [Log 10](docs/session-logs/10-rewriter-closeout.txt): v2's existing-work check marked 8 of 9 items done. 1 commit, [`6e347e1`](https://github.com/Yifeicarrots/tailorfit/commit/6e347e1), [issue comment](https://github.com/Yifeicarrots/tailorfit/issues/6#issuecomment-7443110430) ([screenshot](docs/screenshots/skill-run3-issue6-comment.png)): the checklist → commit table the skill produces |
 
 ### Part 2: MCP integration, Playwright
 
@@ -75,7 +75,7 @@ Every step is its own commit, named `test(scope): [red] …` → `feat(scope): [
 
 ### Part 3: Retrospective
 
-[`docs/retrospective.md`](docs/retrospective.md). Drafted from logs 08–11 in [log 12](docs/session-logs/12-retrospective-and-readme.txt), which also built this grader map. In [log 13](docs/session-logs/13-retrospective-fixes.txt) it was checked against the logs and corrected after a review.
+[`docs/retrospective.md`](docs/retrospective.md)
 
 ## Running it locally
 
