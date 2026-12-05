@@ -33,16 +33,20 @@ function findLabelProblems(fixture: EvalFixture): string[] {
   return problems;
 }
 
+// Unlabeled means the fixture is otherwise valid and only waits for labels.
+function isUnlabeled(json: unknown, issues: z.ZodError["issues"]): boolean {
+  const missingLabels =
+    typeof json === "object" && json !== null && !("mustInclude" in json);
+  return missingLabels && issues.every((issue) => issue.path[0] === "mustInclude");
+}
+
 export function parseFixture(json: unknown): FixtureParseResult {
   const parsed = evalFixtureSchema.safeParse(json);
   if (!parsed.success) {
     const issues = parsed.error.issues;
-    const missingLabels =
-      typeof json === "object" && json !== null && !("mustInclude" in json);
     return {
       ok: false,
-      unlabeled:
-        missingLabels && issues.every((issue) => issue.path[0] === "mustInclude"),
+      unlabeled: isUnlabeled(json, issues),
       problems: issues.map(
         (issue) => `${issue.path.join(".") || "fixture"}: ${issue.message}`,
       ),
