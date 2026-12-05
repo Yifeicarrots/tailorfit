@@ -307,3 +307,40 @@ describe("rewriteResume — invented numbers or skills", () => {
     });
   });
 });
+
+describe("rewriteResume — privacy", () => {
+  it("never logs, even when it retries and falls back to an original", async () => {
+    const methods = ["log", "info", "warn", "error", "debug"] as const;
+    const spies = methods.map((m) =>
+      vi.spyOn(console, m).mockImplementation(() => {}),
+    );
+    const inventsNumber = JSON.stringify({
+      items: [
+        {
+          id: "exp-cafe",
+          bullets: [
+            { id: "cafe-1", rewritten: "Handled customer payments during weekend shifts" },
+            { id: "cafe-2", rewritten: "Onboarded 5 new staff members" },
+          ],
+        },
+      ],
+    });
+    const stillInvents = JSON.stringify({
+      items: [
+        {
+          id: "exp-cafe",
+          bullets: [{ id: "cafe-2", rewritten: "Onboarded 3 new staff using Excel" }],
+        },
+      ],
+    });
+    const callClaude = claudeReturnsInOrder("not json", inventsNumber, stillInvents);
+
+    const outcome = await rewriteResume({ experiences, jobDescription }, callClaude);
+
+    expect(outcome.ok && outcome.result.items[0].bullets[1].flagged).toBe(true);
+    for (const spy of spies) {
+      expect(spy).not.toHaveBeenCalled();
+      spy.mockRestore();
+    }
+  });
+});

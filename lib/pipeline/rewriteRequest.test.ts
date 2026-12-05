@@ -103,3 +103,29 @@ describe("rewriteFromRequest — Claude call fails", () => {
     });
   });
 });
+
+describe("rewriteFromRequest — privacy", () => {
+  it.each([
+    ["invalid input", "not an object", claudeReturns(validResponse)],
+    [
+      "a Claude call that throws",
+      { experiences, jobDescription },
+      vi.fn<CallClaude>(async () => {
+        throw new Error("Claude response was cut off at max_tokens");
+      }),
+    ],
+  ])("never logs for %s", async (_, input, callClaude) => {
+    const methods = ["log", "info", "warn", "error", "debug"] as const;
+    const spies = methods.map((m) =>
+      vi.spyOn(console, m).mockImplementation(() => {}),
+    );
+
+    const outcome = await rewriteFromRequest(input, callClaude);
+
+    expect(outcome.ok).toBe(false);
+    for (const spy of spies) {
+      expect(spy).not.toHaveBeenCalled();
+      spy.mockRestore();
+    }
+  });
+});
