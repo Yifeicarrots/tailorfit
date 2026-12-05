@@ -1,0 +1,609 @@
+▗ ▗   ▖ ▖  Claude Code v2.1.308
+           Opus 5.5 · Claude Enterprise
+ ▘▘   ▝▝   ~/Documents/AI Coding Course/tailorfit
+
+
+❯ Objective                                                                     
+  Extend Claude Code by building a custom skill for your P3 workflow and        
+  connecting an MCP server to enhance your development capabilities.            
+                                                                                
+  Part 1: Custom Skill (50%)                                                    
+  Create a custom Claude Code skill (.claude/skills/) for your P3 project:      
+                                                                                
+  Define a reusable workflow as a slash command (e.g., /fix-issue, /deploy,     
+  /add-feature, /review)                                                        
+  Skill must include clear instructions, constraints, and expected behavior     
+  Test the skill on at least 2 real tasks                                       
+  Iterate on the skill based on results (show v1 → v2 improvement)              
+  Requirements: Skill file in .claude/skills/ with proper metadata (name,       
+  description). Clear instructions that Claude Code can follow. Evidence of v1  
+  → v2 iteration (what changed and why). Screenshots or session logs showing    
+  skill execution on real tasks.                                                
+                                                                                
+  Part 2: MCP Integration (35%)                                                 
+  Connect at least one MCP server to your Claude Code workflow:                 
+                                                                                
+  Choose a relevant server: database MCP, Playwright (browser testing), GitHub, 
+  Figma, or another                                                             
+  Configure with claude mcp add                                                 
+  Demonstrate a complete task that uses the MCP connection                      
+  Document the setup process and what it enables                                
+  Requirements: Working MCP server configuration. At least one demonstrated     
+  workflow using the MCP server. Setup documentation (how to reproduce).        
+                                                                                
+  Part 3: Retrospective (15%)                                                   
+  Write a 1-2 page retrospective answering:                                     
+                                                                                
+  How did the custom skill change your workflow? What tasks became easier?      
+  What did MCP integration enable that wasn't possible before?                  
+  What would you build next (hooks, sub-agents, more skills)?                   
+  Deliverables                                                                  
+  Your github repository including your .claude/skills/ directory with custom   
+  skill (v1 and v2 versions)                                                    
+  MCP server configuration and usage demonstration                              
+  Screenshots or session logs showing skill and MCP in action                   
+  Retrospective document (1-2 pages)                                            
+  Rubric (50 points)                                                            
+  Criterion    Weight                                                           
+  Custom skill quality & iteration    50%                                       
+  MCP integration & demonstration    35%                                        
+  Retrospective    15%                                                          
+  ...... This is what I do. according to this description. Tell me what's your  
+  plan. Just tell me, do not change anything.                                   
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Nothing changed. I only looked around the repo. This is the plan, based on
+  what's there now: open issues #4–#7, experienceSelector.ts not written yet,
+  session logs 01–07 in docs/session-logs/, and no .claude/skills/ or .mcp.json
+  yet.
+
+  Part 1: Custom skill, /tdd-issue (50%)
+
+  What it does: you type /tdd-issue <number> and it takes one GitHub issue
+  through this repo's normal workflow:
+  1. Read the issue with gh issue view, plus CLAUDE.md, the PRD and any plan in
+     docs/plans/.
+  2. Write a short plan and wait for your OK.
+  3. For lib/ code, do strict red/green/refactor as separate commits
+     (test(scope): [red] … → feat(scope): [green] … → refactor(scope): …). Never
+     edit the test during the green step. Inject callClaude and storage instead
+     of using them directly.
+  4. Pass npm test, npm run lint and npm run build before saying it's done.
+  5. Write a session log and comment on or close the issue (both ask first,
+     which your settings already require).
+
+  Rules written into the skill: these come straight from CLAUDE.md:
+  - Never run npm run eval.
+  - Never touch the "must include" labels.
+  - Never change lib/types.ts schemas without asking.
+  - No new dependencies without asking.
+  - Never log resume content.
+  - Never weaken a validation check or Zod schema.
+
+  Files:
+  - .claude/skills/tdd-issue/SKILL.md holds the current version (v2), with name
+    and description metadata.
+  - .claude/skills/tdd-issue/v1/SKILL.md keeps a frozen copy of v1.
+  - .claude/skills/tdd-issue/CHANGELOG.md explains what changed from v1 to v2
+    and why, pointing to the real runs that caused each change.
+  - Git history shows the same thing: a v1 commit, then a v2 commit.
+
+  Testing on two real tasks:
+  - Run 1: experienceSelector.ts, the selector stage that's still missing. This
+    is pure TDD work in lib/.
+  - Run 2: issue #6, the rewriter's no-invention check and fallback. Or #5 if
+    you want one UI task in the mix.
+
+  Saving each run as a session log in docs/session-logs/ (08, 09, …) gives you
+  the proof of the skill running.
+
+  How v2 happens: I won't guess the v2 changes ahead of time. They'll come from
+  whatever goes wrong in run 1, for example:
+  - the red and green steps get merged into one commit
+  - the Zod-retry or unknown-ID rules get skipped
+  - the plan step is too long
+  - the skill doesn't know what to do with UI issues, which don't need TDD
+
+  I fix what went wrong, then run 2 uses v2.
+
+  Part 2: MCP, Playwright (35%)
+
+  Why Playwright: the GitHub MCP would mostly repeat what gh already does here.
+  Playwright adds something new: Claude can drive the real app at
+  localhost:3000, click through sign-in → library → review, read localStorage,
+  and take screenshots. That's useful because the UI screens (#5, #7) have no
+  TDD coverage.
+
+  Setup: claude mcp add playwright -s project -- npx @playwright/mcp@latest.
+  This creates a committed .mcp.json, so your teammate gets the same setup.
+  - It runs through npx and isn't added to package.json. Your rules say to ask
+    before any new dependency, so I'd check that with you first.
+
+  Demo: a full browser check of the experience library and bullet comparison
+  screens:
+  - add, edit and delete an entry
+  - check it's still there after a reload
+  - check that accept, edit and flagged states show up on the comparison screen
+  - save screenshots to docs/screenshots/
+
+  I'd use the fictional sample data in lib/review/sampleRewrite.ts so the demo
+  doesn't call the real API.
+
+  Docs: docs/mcp-setup.md covers how to set it up again, what it allows, its
+  limits, and a link to the session log.
+
+  Tie-in: skill v2 can gain a "check it in the browser with Playwright" step for
+  UI issues. That connects Parts 1 and 2.
+
+  Part 3: Retrospective (15%)
+
+  docs/retrospective.md, 1–2 pages:
+  - what the skill made easier (consistent TDD commits, fewer rule slips)
+  - what Playwright made possible (Claude checking UI work itself instead of you
+    clicking through)
+  - what to build next, for example:
+    - a hook that blocks changes to lib/types.ts
+    - a reviewer sub-agent for the no-invention rules
+    - an /eval-report skill that summarizes evals/results/ without running the
+      evals
+
+  I'll draft it from the real logs, but the opinions should be yours, so plan to
+  edit it.
+
+  Order of work
+
+  1. Write skill v1 and commit it.
+  2. Run 1 and save its log.
+  3. Revise to v2 and commit with the changelog.
+  4. Set up Playwright MCP and commit .mcp.json.
+  5. Run 2 using v2 with the Playwright step, then save its log and screenshots.
+  6. MCP setup doc.
+  7. Retrospective.
+  8. Add links to all of it in the README.
+
+  Decisions I need from you:
+  - Are you happy with /tdd-issue and Playwright, or do you prefer another skill
+    or MCP server?
+  - Which two issues should the test runs use?
+  - Should your teammate know before I commit to main?
+
+✻ Baked for 30s · done 7:16 PM
+
+❯ According to the plan, what should I do on the first step? Just tell me.      
+
+⏺ The first step is to write skill v1 and commit it. You need to do three
+  things:
+
+  1. Settle the open decisions. Confirm /tdd-issue is the skill and choose the
+     two issues for the test runs. My suggestion is experienceSelector.ts first
+     and #6 second. If your teammate works on main too, let them know a
+     .claude/skills/ folder is coming.
+  2. Have me draft .claude/skills/tdd-issue/SKILL.md (v1). Keep it plain on
+     purpose: frontmatter with name and description, then the workflow steps
+     (read the issue → plan → red/green/refactor commits → npm test/lint/build →
+     session log) and the CLAUDE.md rules. Don't try to make it perfect. v2
+     should come from what goes wrong in the real runs, and those gaps are your
+     evidence of iteration.
+  3. Review it and commit it on its own, with a message like chore(skill): add 
+     tdd-issue skill v1. That commit is your v1 snapshot. Don't create
+     v1/SKILL.md or the changelog yet. Those come in step 3, when there's an
+     actual v2 to compare against.
+
+  When you're ready, say "go" and I'll draft v1 for you to review before
+  anything is committed.
+
+✻ Worked for 5s · done 8:43 PM
+
+※ recap: You're working on the P3 assignment: a custom skill, an MCP server and a retrospective, starting with step one, writing and committing the /tdd-issue skill v1. Next, confirm the skill and the two test issues, then say "go" and I'll draft it. (disable recaps in /config)
+
+⏺ Unknown command: /tdd-issue
+
+⏺ Args from unknown skill: is the skill.  what is skill v1? just tell 
+  me. do not change
+
+❯ tdd-issue is the skill.  what is skill v1? just tell me. do not change        
+
+⏺ Skill v1 is the first, simple version of the /tdd-issue instructions file.
+  It's one Markdown file, .claude/skills/tdd-issue/SKILL.md, which Claude Code
+  turns into a slash command. It has two parts:
+
+  - Frontmatter (metadata): name and description, which the assignment requires.
+  - Body: plain instructions that Claude follows when you type /tdd-issue 6.
+
+  It's meant to be a starting point, not the finished skill. You use it on a
+  real task, see where it fails, and fix those problems in v2. The gap between
+  the two versions is what the assignment grades.
+
+  Here's roughly what v1 would say (nothing written yet):
+
+  ---
+  name: tdd-issue
+  description: Work one GitHub issue end to end using this repo's strict TDD and
+  commit conventions. Use when the user runs /tdd-issue <number>.
+  ---
+
+  # /tdd-issue <issue-number>
+
+  Issue: $ARGUMENTS
+
+  1. Read the issue with `gh issue view $ARGUMENTS`. Read CLAUDE.md and any
+  related plan in docs/plans/.
+  2. Write a short plan (files, tests, commits). Wait for the user's approval.
+  3. For each unit of work in lib/:
+     - Red: write only the failing test, run `npm test` to confirm it fails,
+       commit `test(<scope>): [red] …`
+     - Green: minimum code to pass, never edit the test,
+       commit `feat(<scope>): [green] …`
+     - Refactor if needed, commit `refactor(<scope>): …`
+  4. Run `npm test`, `npm run lint`, `npm run build`. All must pass.
+  5. Summarize what was done and ask before commenting on or closing the issue.
+
+  ## Rules
+  - Never run `npm run eval`. Never write or edit "must include" labels.
+  - Never change the schemas in lib/types.ts or add dependencies without asking.
+  - Inject callClaude and storage. Never use the SDK or localStorage directly.
+  - Never log resume content, job descriptions, or Claude responses.
+  - Never weaken validation or Zod schemas to make tests pass.
+
+  What v1 leaves out on purpose: UI issues (which don't need TDD), Playwright
+  browser checks, the Zod-retry and unknown-ID handling, and writing the session
+  log. If run 1 shows any of these are needed, adding them becomes your v2
+  change, backed by real evidence.
+
+✻ Worked for 9s · done 8:48 PM
+
+❯ what is the PRD, and what is the architecture of current project.             
+
+⏺ The PRD (docs/PRD.md)
+
+  The PRD is the product requirements document for TailorFit, an app that helps
+  job seekers tailor their resume to each job:
+
+  - You store all your experiences and projects once, in a library.
+  - For each application, you paste a job description.
+  - Claude selects the most relevant items and explains why. You can then add or
+    remove items.
+  - Claude rewrites the selected bullets to match the job's wording.
+  - You compare each original and rewritten bullet side by side, then accept or
+    edit it.
+  - Hard rule: rewrites must never invent skills, employers or numbers.
+
+  Constraints:
+  - The API key is used only on the server.
+  - Data lives in browser localStorage.
+  - Sign-in is a demo with no real authentication.
+  - All test data uses fictional people.
+
+  Out of scope: real accounts, PDF/Word export, job tracking.
+
+  Success measures:
+  - The selector eval reaches at least 90% average recall of human-labeled "must
+    include" items.
+  - All 8 user stories work end to end in the demo.
+
+  Architecture
+
+  Stack:
+  - Next.js 16.4 and React 19.3 with the App Router
+  - Tailwind v4
+  - Zod
+  - @anthropic-ai/sdk with claude-sonnet-5-5
+  - Vitest
+  - Runs locally only
+
+  Browser (client components)
+    │  loads/saves data via lib/storage/  ──► localStorage
+    │  passes data as arguments ▼
+  Server Actions
+    │
+    ├─ 1. experienceSelector  ──┐   (separate actions so the user
+    │                           │    can adjust the selection between them)
+    └─ 2. resumeRewriter      ──┤
+                                ▼
+                      lib/pipeline/validate.ts
+                      (Zod, known IDs, no dropped bullets, no invention)
+                                ▼
+                      callClaude(system, prompt)  ◄── injected
+                                ▼
+                      lib/claude.ts  (only module that touches the SDK)
+
+  Main modules:
+
+  ┌───────────┬─────────────────────┬──────────────────────────────────────┐
+  │   Area    │        Files        │                 Role                 │
+  ├───────────┼─────────────────────┼──────────────────────────────────────┤
+  │           │                     │ Zod schemas for experience,          │
+  │ Shared    │ lib/types.ts        │ selection and rewrite. Shared        │
+  │ contracts │                     │ between the two teammates, so ask    │
+  │           │                     │ before changing them                 │
+  ├───────────┼─────────────────────┼──────────────────────────────────────┤
+  │ Claude    │ lib/claude.ts,      │ callClaude and                       │
+  │ access    │ lib/config.ts       │ createCallClaude(client); the model  │
+  │           │                     │ ID is defined once                   │
+  ├───────────┼─────────────────────┼──────────────────────────────────────┤
+  │           │                     │ prompts.ts, resumeRewriter.ts,       │
+  │ Pipeline  │ lib/pipeline/       │ validate.ts. experienceSelector.ts   │
+  │           │                     │ doesn't exist yet                    │
+  ├───────────┼─────────────────────┼──────────────────────────────────────┤
+  │           │                     │ storage.ts and browserStore.ts.      │
+  │ Storage   │ lib/storage/        │ Browser-only, never imported by      │
+  │           │                     │ server code                          │
+  ├───────────┼─────────────────────┼──────────────────────────────────────┤
+  │ UI logic  │ lib/library/,       │ Form and edit logic for the library; │
+  │           │ lib/review/         │  bullet review state and sample data │
+  ├───────────┼─────────────────────┼──────────────────────────────────────┤
+  │           │ app/page.tsx (demo  │ Server Components by default; client │
+  │ Pages     │ sign-in),           │  components only for interactive     │
+  │           │ app/library/,       │ parts                                │
+  │           │ app/review/         │                                      │
+  └───────────┴─────────────────────┴──────────────────────────────────────┘
+
+  Key design rules:
+  - Dependency injection: pipeline stages receive callClaude, and code that
+    saves data receives the storage functions. That makes everything testable
+    without network calls.
+  - Validation failures:
+    - A Zod/JSON error or an unknown ID → retry once, then return an error.
+    - An invented skill or number → retry once with feedback. If it still fails,
+      keep that bullet's original text and flag it.
+  - Testing: strict TDD for everything in lib/, with tests next to the code.
+    Evals in evals/ run manually by humans only.
+
+  Current status:
+  - Done: schemas, the Claude wrapper, storage, demo sign-in, the experience
+    library screen, and part of the rewriter and review logic.
+  - Still open:
+    - selector (no issue covers it)
+    - eval harness (#4)
+    - job description and selection screen (#5)
+    - rewriter completion (#6)
+    - bullet comparison screen (#7)
+
+✻ Crunched for 12s · done 8:53 PM
+
+❯ write skill v1 and commit it. and tell me what you did.                       
+
+⏺ Write(.claude/skills/tdd-issue/SKILL.md)
+  ⎿  Wrote 28 lines to .claude/skills/tdd-issue/SKILL.md
+      1 ---
+      2 name: tdd-issue
+      3 description: Work one GitHub issue end to end using this repo's s
+        trict TDD and commit conventions. Use when the user runs /tdd-iss
+        ue <issue-number>.
+      5 ---
+      6 
+      7 # /tdd-issue <issue-number>
+      8 
+      9 Issue: $ARGUMENTS
+     … +34 lines (ctrl+o to expand)
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ I wrote skill v1 and committed it to main as 0fe74f0 (chore(skill): add 
+  tdd-issue skill v1). It's not pushed.
+
+  I created .claude/skills/tdd-issue/SKILL.md, which has two parts:
+
+  - Metadata: name: tdd-issue, a description, and an argument-hint that tells
+    you to pass an issue number.
+  - Workflow: five steps:
+    a. Read the issue with gh issue view, plus CLAUDE.md, the PRD and any
+       related plan.
+    b. Write a short plan and wait for your approval.
+    c. Do red → green → refactor for each unit of work in lib/, one commit per
+       step, never editing the test during the green step.
+    d. Pass npm test, npm run lint and npm run build.
+    e. Summarize, then ask before commenting on or closing the issue.
+  - Rules: the guardrails from CLAUDE.md:
+    - no evals
+    - no editing "must include" labels
+    - ask before changing lib/types.ts or adding dependencies
+    - inject callClaude and storage
+    - never log resume content
+    - never weaken validation
+
+  The file is the same as the draft I showed you earlier. It still leaves out UI
+  issues, Playwright checks, retry-rule reminders and session logs, so run 1
+  can show which of those v2 needs.
+
+  The committed file is your v1 snapshot. I haven't created v1/SKILL.md or the
+  changelog yet; those come when we write v2.
+
+  Next step: start a new Claude Code session so it picks up the skill (skills
+  are usually loaded at startup), then run /tdd-issue for run 1. Watch for where
+  it goes wrong and save the log as docs/session-logs/08-…. One catch: the
+  selector has no GitHub issue yet, so for run 1 you'll need to either create
+  one or start with #6.
+
+✻ Cogitated for 16s · done 8:59 PM
+
+❯ Do the next step and tell me what you did.                                    
+  ⎿  1 skill available
+
+⏺ Skill(tdd-issue)
+  ⎿  Successfully loaded skill
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Most of #6 is already built. Next I'll check whether the Server Action exists
+  and what the Next.js docs say about Server Actions.
+
+  Ran 2 shell commands (ctrl+o to expand)
+
+⏺ The tdd-issue skill is running on issue #6. Step 1 (read the issue) is done,
+  and this is the step 2 plan for your approval. I haven't written any code yet.
+
+  What's already done for #6
+
+  Earlier commits (d645537…8fa1c75) built 8 of the 9 checklist items, each with
+  its own red/green/refactor commits:
+  - the prompt is in prompts.ts
+  - Zod parsing, with one retry and then an error
+  - the unknown- and missing-ID check, also with one retry
+  - the no-invention check, which retries with feedback and then keeps and flags
+    the original
+  - callClaude is passed in, and the 30 unit tests make no network calls
+
+  What's missing: "A Server Action runs the rewrite and takes the selected items
+  and job description as arguments." The repo has no "use server" file yet.
+
+  Plan
+
+  Unit 1 (TDD, in lib/): lib/pipeline/rewriteRequest.ts, exporting
+  rewriteFromRequest(input: unknown, callClaude).
+  - Why a separate module: per the Next.js 16 docs, a Server Action can be
+    called by a direct POST request, not just from the UI. Its arguments can't
+    be trusted, so the testable logic goes in lib/.
+  - Red tests (rewriteRequest.test.ts, with a mocked callClaude):
+    a. Valid input is passed to rewriteResume and its result is returned.
+    b. Invalid experiences, an empty selection, or a blank job description
+       return { ok: false, error }, and Claude is never called.
+    c. If callClaude throws (refusal, missing API key), it returns { ok: false, 
+       error } instead of crashing. Those messages already leave out resume
+       content.
+  - Green: a Zod input schema built from the existing experienceSchema. It's a
+    new schema, and lib/types.ts stays unchanged.
+  - Commits:
+    - test(rewriter): [red] validate Server Action input before rewriting
+    - feat(rewriter): [green] …
+    - refactor(rewriter): …, only if needed
+
+  Unit 2 (not TDD, since it isn't in lib/): app/review/actions.ts, a thin
+  wrapper:
+  "use server";
+  export async function rewriteAction(input: unknown) {
+    return rewriteFromRequest(input, callClaude);
+  }
+  Commit: feat(rewriter): add rewrite Server Action. Connecting it to the review
+  screen is part of #5/#7, not this issue.
+
+  Last steps: run npm test, npm run lint and npm run build, give you a summary,
+  then ask before commenting on or closing #6.
+
+  Already a note for v2
+
+  v1 assumed #6 hadn't been started. Its step 1 never says to check git history
+  or existing tests for work that's already done. I only noticed because I
+  checked on my own. The v2 change would be: "check which checklist items
+  earlier commits already cover, and plan only the rest."
+
+  Approve this plan? Or would you rather switch run 1 to a fresh task (the
+  selector) so the skill gets a cleaner test?
+
+✻ Cogitated for 30s · done 9:06 PM
+
+※ recap: You're building the course assignment's custom skill, and run 1 of /tdd-issue on issue #6 found only its Server Action still missing. Next, approve my plan for that action, or switch run 1 to the selector. (disable recaps in /config)
+
+❯ approve this plan. And what should I do next?                                 
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Approved. I'll start the red step: write only the failing test.
+
+⏺ Write(lib/pipeline/rewriteRequest.test.ts)
+  ⎿  Wrote 105 lines to lib/pipeline/rewriteRequest.test.ts
+       1 import { describe, expect, it, vi } from "vitest";
+       2 import type { CallClaude } from "@/lib/claude";
+       3 import type { Experience } from "@/lib/types";
+       4 import { rewriteFromRequest } from "./rewriteRequest";
+       5 
+       6 // Fictional person and employer.
+       7 const experiences: Experience[] = [
+       8   {
+       9     id: "exp-cafe",
+      10     type: "experience",
+     … +102 lines (ctrl+o to expand)
+
+  Ran 1 shell command (ctrl+o to expand)
+⏺ The test fails for the expected reason: the module doesn't exist yet, and the
+  94 existing tests still pass. Committing the red step.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Green step: the minimum code to make it pass.
+
+⏺ Write(lib/pipeline/rewriteRequest.ts)
+  ⎿  Wrote 34 lines to lib/pipeline/rewriteRequest.ts
+       1 import "server-only";
+       2 import { z } from "zod";
+       3 import type { CallClaude } from "@/lib/claude";
+       5 import { rewriteResume, type RewriteOutcome } from "./resumeRewr
+         iter";
+       6 
+       7 // Server Actions are reachable by direct POST, so their argumen
+       8 // untrusted and checked here before any Claude call.
+       9 const rewriteRequestSchema = z.object({
+      10   experiences: z.array(experienceSchema).min(1),
+     … +27 lines (ctrl+o to expand)
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ All 102 tests pass, including the 8 new ones, and the test file wasn't
+  touched. Committing green. The code is already small, so I'm skipping the
+  refactor step. Next is the Server Action wrapper.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Write(app/review/actions.ts)
+  ⎿  Wrote 11 lines to app/review/actions.ts
+       1 "use server";
+       3 import { callClaude } from "@/lib/claude";
+       4 import type { RewriteOutcome } from "@/lib/pipeline/resumeRewrit
+       5 import { rewriteFromRequest } from "@/lib/pipeline/rewriteReques
+         t";
+       7 // Takes the selected items and job description from the client,
+          which loads
+         romRequest.
+       9 export async function rewriteAction(input: unknown): Promise<Rew
+      10   return rewriteFromRequest(input, callClaude);
+     … +4 lines (ctrl+o to expand)
+
+  Ran 2 shell commands (ctrl+o to expand)
+
+⏺ I ran /tdd-issue 6 (run 1) through all its steps. Issue #6 is now
+  code-complete on main: 3 new commits, not pushed. Tests pass (102 of 102), and
+  lint and build both succeed.
+
+  What I did
+
+  1. Red (b3ea703): wrote lib/pipeline/rewriteRequest.test.ts with 8 tests. It
+     failed for the expected reason, the missing module, while the 94 existing
+     tests still passed.
+  2. Green (6d6007d): lib/pipeline/rewriteRequest.ts checks the action's input
+     with Zod: at least one valid experience and a non-blank job description.
+     Only then does it call rewriteResume. If callClaude fails (a refusal or
+     missing API key), it returns { ok: false, error } instead of throwing. I
+     didn't touch the test or lib/types.ts.
+  3. Refactor: skipped, since the code was already small.
+  4. Server Action (a52ab41): app/review/actions.ts, a thin "use server"
+     wrapper, rewriteAction(input). Connecting it to the screens is part of
+     #5/#7.
+
+  Decisions for you
+
+  - Close #6 and comment on it? All 9 checklist items are done. The skill says
+    to ask first, and the issue was opened by your teammate, so you might prefer
+    to tell them yourself.
+  - Push? Run git pull --rebase first, then push whenever you're ready.
+
+  What you should do next
+
+  1. Save this session as the run 1 log. Type /export and save it as
+     docs/session-logs/08-tdd-issue-run1.txt. That's your proof the skill ran.
+  2. Make a note of the v1 problems this run showed, for the v2 changelog:
+     - It didn't check for existing work. 8 of the 9 items were already done,
+       and v1 never says to check git history or existing tests first.
+     - It didn't cover code outside lib/. The Server Action file goes in app/
+       and needs no TDD, but v1 doesn't say how to handle that.
+     - It skipped the refactor step without saying why. v1 doesn't say whether
+       skipping is allowed or should be recorded.
+     - It doesn't create the session log. That's still a manual step.
+     - It doesn't warn about Server Actions. They can be called by a direct
+       POST, so their input can't be trusted.
+  3. Then step 3 of the plan: write v2 to fix these, save v1 as v1/SKILL.md, and
+     add a CHANGELOG.md that links to this log.
+
+✻ Crunched for 41s · done 9:29 PM
+
+※ recap: You're building the Claude Code assignment's custom skill, and run 1 of /tdd-issue finished issue #6 with all tests passing. Next, type /export and save the session as docs/session-logs/08-tdd-issue-run1.txt. (disable recaps in /config)
