@@ -6,6 +6,7 @@ import {
   formFromExperience,
   type ExperienceFormValues,
 } from "@/lib/library/experienceForm";
+import { formatDateRange } from "@/lib/library/formatDates";
 import {
   addItem,
   deleteItem,
@@ -25,10 +26,6 @@ const secondaryButton =
   "rounded-md border border-zinc-300 px-3 py-1.5 text-sm font-medium hover:bg-zinc-100 dark:border-zinc-700 dark:hover:bg-zinc-800";
 
 type Editing = { mode: "add" | "edit"; values: ExperienceFormValues } | null;
-
-function formatRange(item: Experience) {
-  return `${item.startDate} – ${item.endDate ?? "Present"}`;
-}
 
 export function LibraryEditor() {
   const [initial] = useState(() => loadLibraryWithBackup(browserStore()));
@@ -121,7 +118,7 @@ export function LibraryEditor() {
                     </div>
                     <p className="text-sm text-zinc-600 dark:text-zinc-400">
                       {item.organization ? `${item.organization} · ` : ""}
-                      {formatRange(item)}
+                      {formatDateRange(item)}
                     </p>
                   </div>
                   <div className="flex gap-2">
