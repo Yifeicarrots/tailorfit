@@ -1,0 +1,293 @@
+▗ ▗   ▖ ▖  Claude Code v2.1.329
+           Opus 5.5 · Claude Enterprise
+ ▘▘   ▝▝   ~/tailorfit
+
+
+❯ /clear                                                                        
+
+❯ /fix-issue                                                                    
+  ⎿  Read docs/PRD.md (63 lines)
+
+⏺ The /fix-issue command arrived without an issue number. I'll list the open
+  issues so you can pick one.
+
+  Did not run 1 call (ctrl+o to expand)
+  ⎿  $ gh issue list --state open --limit 30
+  ⎿  Interrupted · What should Claude do instead?
+
+❯ /fix-issue 8                                                                  
+  ⎿  Read docs/PRD.md (63 lines)
+
+  Ran 2 shell commands (ctrl+o to expand)
+
+⏺ Issue #8 is still open with no commits on main, so I'm starting on its
+  acceptance criteria: a pure month formatter in lib/library/ first, written
+  test-first. · summary
+
+  Listed 2 directories, ran 1 shell command (ctrl+o to expand)
+
+⏺ Plan for #8
+
+  Where things stand: app/library/LibraryEditor.tsx:29 has a local formatRange
+  that prints the raw startDate – endDate ?? "Present". The YYYY-MM format is
+  enforced by the shared schema in lib/types.ts, and I won't touch that. Nothing
+  in lib/library/ formats dates yet.
+
+  Files to change:
+  - New lib/library/formatDates.ts, with two pure functions:
+    - formatMonth("2025-06") → "Jun 2025"
+    - formatDateRange({ startDate, endDate }) → "Jun 2025 – Aug 2025", or "Jun 
+      2025 – Present" when endDate is null
+  - New lib/library/formatDates.test.ts
+  - Edit app/library/LibraryEditor.tsx: delete the local formatRange and call
+    formatDateRange instead. This is the only UI change.
+
+  One test per criterion:
+  1. formatMonth (red, green, refactor): "2025-06" → "Jun 2025". The same test
+     also checks the edge months ("2024-01" → "Jan 2024", "2023-12" → "Dec 
+     2023") so an off-by-one month index gets caught.
+  2. formatDateRange (red, green): a fictional item with 2025-06/2025-08 → "Jun 
+     2025 – Aug 2025", and one with endDate: null → "Jun 2025 – Present". I then
+     wire it into LibraryEditor.tsx in its own feat(library): commit.
+  3. Stored data and form inputs unchanged: no new unit test, because no code
+     changes for this one. I'll check it two ways:
+     - git diff should show no changes to lib/types.ts, lib/storage/,
+       ExperienceForm.tsx or experienceForm.ts.
+     - In the Playwright check, after the list shows Jun 2025 – Aug 2025, I'll
+       open Edit to confirm the month inputs still hold 2025-06, and read
+       localStorage to confirm it still stores YYYY-MM.
+
+  Commits (scope library; the issue number goes in the subject):
+  - test(library): [red] formatMonth … (#8)
+  - feat(library): [green] …
+  - the same red/green pair for formatDateRange
+  - feat(library): show formatted date ranges in library list (#8)
+
+  Then I'll run npm test, npm run lint and npm run build, and finish with the
+  Playwright check.
+
+  Shall I go ahead?
+
+✻ Cogitated for 24s · done 8:48 PM
+
+❯ go ahead                                                                      
+
+⏺ Write(lib/library/formatDates.test.ts)
+  ⎿  Wrote 10 lines to lib/library/formatDates.test.ts
+       1 import { describe, expect, it } from "vitest";
+       2 import { formatMonth } from "@/lib/library/formatDates";
+       3 
+       4 describe("formatMonth", () => {
+       5   it("formats YYYY-MM as a short month name and year", () => {
+       6     expect(formatMonth("2025-06")).toBe("Jun 2025");
+       7     expect(formatMonth("2024-01")).toBe("Jan 2024");
+       8     expect(formatMonth("2023-12")).toBe("Dec 2023");
+       9   });
+      10 });
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ It fails because the module doesn't exist yet. Committing the red step,
+  staging only this file:
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Write(lib/library/formatDates.ts)
+  ⎿  Wrote 19 lines to lib/library/formatDates.ts
+       1 const MONTHS = [
+       2   "Jan",
+       3   "Feb",
+       4   "Mar",
+       5   "Apr",
+       6   "May",
+       7   "Jun",
+       8   "Jul",
+       9   "Aug",
+      10   "Sep",
+     … +9 lines (ctrl+o to expand)
+
+  Ran 2 shell commands (ctrl+o to expand)
+
+⏺ Next, the red step for formatDateRange:
+
+⏺ Update(lib/library/formatDates.test.ts)
+  ⎿  Added 1 line, removed 1 line
+      1  import { describe, expect, it } from "vitest";
+      2 -import { formatMonth } from "@/lib/library/formatDates";        
+      2 +import { formatDateRange, formatMonth } from "@/lib/library/form
+        +atDates";                                                       
+      3 
+      4  describe("formatMonth", () => {
+      5    it("formats YYYY-MM as a short month name and year", () => {
+
+⏺ Bash(cat >> lib/library/formatDates.test.ts <<'EOF'…)
+  ⎿       × formats a finished item as 'Mon YYYY – Mon YYYY' 1ms
+          × shows 'Present' when the item has no end date 0ms
+     ⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+     … +7 lines (ctrl+o to expand)
+  ⎿  Updated lib/library/formatDates.test.ts +14
+       8      expect(formatMonth("2023-12")).toBe("Dec 2023");
+       9    });
+      10  });
+      11 +                                                               
+      12 +describe("formatDateRange", () => {                            
+      13 +  it("formats a finished item as 'Mon YYYY – Mon YYYY'", () => 
+         +{                                                              
+      14 +    expect(formatDateRange({ startDate: "2025-06", endDate: "20
+         +25-08" })).toBe(                                               
+      15 +      "Jun 2025 – Aug 2025",                                   
+      16 +    );                                                         
+      17 +  });                                                          
+      18 +                                                               
+      19 +  it("shows 'Present' when the item has no end date", () => {  
+      20 +    expect(formatDateRange({ startDate: "2025-06", endDate: nul
+         +l })).toBe(                                                    
+      21 +      "Jun 2025 – Present",                                    
+      22 +    );                                                         
+      23 +  });                                                          
+      24 +});                                                            
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Bash(cat >> lib/library/formatDates.ts <<'EOF'…)
+  ⎿        Tests  3 passed (3)
+  ⎿  Updated lib/library/formatDates.ts +8
+      17    const [year, month] = yearMonth.split("-");
+      18    return `${MONTHS[Number(month) - 1]} ${year}`;
+      19  }
+      20 +                                                               
+      21 +export function formatDateRange(item: {                        
+      22 +  startDate: string;                                           
+      23 +  endDate: string | null;                                      
+      24 +}): string {                                                   
+      25 +  const end = item.endDate === null ? "Present" : formatMonth(i
+         +tem.endDate);                                                  
+      26 +  return `${formatMonth(item.startDate)} – ${end}`;            
+      27 +}                                                              
+
+⏺ Green. Committing it, then wiring it into the library list:
+
+  Read 1 file, ran 1 shell command (ctrl+o to expand)
+
+⏺ Update(app/library/LibraryEditor.tsx)
+  ⎿  Removed 4 lines
+      26 
+      27  type Editing = { mode: "add" | "edit"; values: ExperienceFormVa
+          lues } | null;
+      28 
+      29 -function formatRange(item: Experience) {                       
+      30 -  return `${item.startDate} – ${item.endDate ?? "Present"}`;   
+      31 -}                                                              
+      32 -                                                               
+      29  export function LibraryEditor() {
+      30    const [initial] = useState(() => loadLibraryWithBackup(browse
+          rStore()));
+      31    const [library, setLibrary] = useState<ExperienceLibrary>(ini
+          tial.library);
+
+⏺ Update(app/library/LibraryEditor.tsx)
+  ⎿  Added 1 line, removed 1 line
+      117                      </div>
+      118                      <p className="text-sm text-zinc-600 dark:t
+           ext-zinc-400">
+      119                        {item.organization ? `${item.organizatio
+           n} · ` : ""}
+      120 -                      {formatRange(item)}                     
+      120 +                      {formatDateRange(item)}                 
+      121                      </p>
+      122                    </div>
+      123                    <div className="flex gap-2">
+
+⏺ Update(app/library/LibraryEditor.tsx)
+  ⎿  Added 1 line
+       6    formFromExperience,
+       7    type ExperienceFormValues,
+       8  } from "@/lib/library/experienceForm";
+       9 +import { formatDateRange } from "@/lib/library/formatDates";   
+      10  import {
+      11    addItem,
+      12    deleteItem,
+  Searched for 1 pattern (ctrl+o to expand)
+
+⏺ Experience is still used elsewhere in the file, so I'm leaving that import.
+  Now running the full verification:
+
+  Ran 2 shell commands (ctrl+o to expand)
+
+⏺ The diff touches only the three planned files. Starting the dev server for the
+  UI check:
+
+  Ran 2 shell commands (ctrl+o to expand)
+
+⏺ The server is up. I'll seed the Playwright browser's own localStorage with two
+  fictional items (one finished, one current), then open the library.
+
+  Called playwright 5 times · 1 failed (ctrl+o to expand)
+
+⏺ The library page wants a sign-in, so my guessed storage key was wrong.
+  Checking how sign-in works:
+
+  Searched for 1 pattern, ran 1 shell command (ctrl+o to expand)
+
+⏺ The user name is stored JSON-encoded. Fixing the seed and reloading:
+
+  Called playwright 4 times (ctrl+o to expand)
+
+⏺ The list shows both formats correctly. Next, I'll open Edit on the internship
+  to check the form's month inputs and storage:
+
+  Called playwright 3 times (ctrl+o to expand)
+
+⏺ All checks passed. Cleaning up: closing the browser, stopping the dev server I
+  started, and checking git status:
+
+  Called playwright (ctrl+o to expand)
+
+⏺ Stop Task
+  ⎿  npm run dev > /private/tmp/claude-501/-Users-steph-tailorfit/755dafc7-
+     1cdb-43b3-a5ad-564961e12e61/scratchpad/dev.log 2>&1 · stopped
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ The library list now shows dates like Jun 2025 – Aug 2025, and Jun 2025 – 
+  Present for current items. All three acceptance criteria for #8 are met, and
+  npm test (149 tests), npm run lint and npm run build all pass.
+
+  Acceptance criteria
+  - [x] Pure function in lib/library/: formatMonth("2025-06") returns "Jun 
+    2025". I also added formatDateRange, which handles the – Present case. Both
+    were built red then green, with failing tests committed first.
+  - [x] Library list: in the browser, a fictional internship showed "Maplewood
+    Robotics · Jun 2025 – Aug 2025" and a current project showed "Jun 2025 –
+    Present".
+  - [x] Stored data and form inputs unchanged: after the change, the Edit form's
+    month inputs still held 2025-06 and 2025-08, and localStorage still stored
+    ["2025-06","2025-08"] and ["2025-06",null]. I didn't touch the schema,
+    storage or form files.
+
+  Files changed
+  - New lib/library/formatDates.ts and lib/library/formatDates.test.ts.
+  - app/library/LibraryEditor.tsx: the old inline formatRange is replaced with a
+    call to formatDateRange.
+
+  Commits (on local main, not pushed)
+  9bf59f8 feat(library): show formatted date ranges in library list (#8)
+  3d45b4a feat(library): [green] add formatDateRange (#8)
+  1597633 test(library): [red] formatDateRange shows month ranges and Present 
+  (#8)
+  0ac80dc feat(library): [green] add formatMonth (#8)
+  0e5fae9 test(library): [red] formatMonth shows YYYY-MM as short month and year
+  (#8)
+
+  The screenshots are .playwright-mcp/issue8-1-library-list.png (the list) and
+  .playwright-mcp/issue8-2-edit-form.png (the edit form). The dev server I
+  started is stopped and the browser is closed.
+
+  Not done
+  - I haven't pushed, closed the issue or ticked its checklist. Tell me if you
+    want any of those.
+  - There was no refactor commit because the code was already minimal.
+  - I left your earlier uncommitted changes alone: run1-issue3.txt is deleted
+    and fix-issue 3 report.txt is untracked.
+
+✻ Churned for 1m 27s · done 8:51 PM
