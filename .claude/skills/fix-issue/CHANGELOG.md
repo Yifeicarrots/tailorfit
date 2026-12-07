@@ -33,3 +33,5 @@ screenshots, then report anything broken.
 only (TDD isn't required for UI components), and `npm run build` only checks
 that pages compile. With the Playwright MCP set up (see
 `docs/hw5/mcp-setup.md`), Claude can check the real UI itself.
+
+v2 run on issue #8: completed with red/green/refactor commits; Playwright verified the dates on /library.
