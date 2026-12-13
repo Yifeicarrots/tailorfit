@@ -83,6 +83,7 @@ TailorFit can be deployed publicly (Vercel, #14) behind Neon Auth (email and pas
 
 ```bash
 npm install                 # npm ci currently fails: package-lock.json is out of sync
+brew install gitleaks jq && git config core.hooksPath .githooks  # secrets check on commit; jq is needed by the Claude Code hooks
 cp .env.example .env.local  # then add ANTHROPIC_API_KEY and the NEON_AUTH_* values
 npm run dev                 # http://localhost:3000
 npm test                    # unit tests (no network, no API key)
