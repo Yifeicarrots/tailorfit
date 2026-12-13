@@ -56,7 +56,8 @@ people send one generic resume everywhere and get fewer callbacks.
   one request can't send an unbounded prompt.
 - Data is stored in the browser's localStorage under a key that includes the
   signed-in user's ID, so accounts sharing a browser don't see each other's
-  data. A library lives on one device and browser only until it moves to a
+  data in the app. Anyone with access to that browser can still read it with
+  the developer tools. A library lives on one device and browser only until it moves to a
   database (#12).
 
 ## Out of Scope
