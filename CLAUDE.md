@@ -11,6 +11,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - `npm run build` — production build; also the type-check gate (no separate `tsc` script)
 - `npm run lint` — ESLint 9 flat config (no Prettier)
 - `npm test` — Vitest unit tests only; no network, no API key
+- `npm run test:e2e` — Playwright E2E tests in `e2e/`. Builds and starts the app on port 3100 against the Neon `e2e` branch (`.env.e2e.local`, from `neon env pull --branch e2e --file .env.e2e.local` plus a `NEON_AUTH_COOKIE_SECRET`), never production data
 - `npm run eval` — real-API eval suite. **Humans only — never run it** (denied in `.claude/settings.json`)
 
 ## Stack
@@ -55,6 +56,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - **Red step**: write only the failing test. **Green step**: minimum implementation; never modify the test. Then refactor if needed.
 - Unit tests are colocated (`foo.test.ts` beside `foo.ts`) and mock `callClaude`. Database tests run against an in-process Postgres (PGlite, `migratedTestDb()` in `lib/db/testDb.ts`) with the real migrations, so `npm test` needs no network.
 - `vitest.setup.ts` mocks `server-only` once for all tests; don't mock it in individual test files.
+- **E2E** (`e2e/*.spec.ts`): each test signs up its own fictional `@example.com` user, so tests never share data. Assert inside `page.getByRole("main")`: Next.js keeps the previous page's hidden `<main>` after a client navigation. Steps that need Claude run only with demo mode (`TAILORFIT_DEMO_MODE=1`, #11) and skip otherwise; never call the real API from E2E.
 - Evals live in `evals/` and are excluded from the Vitest config. Fixtures are JSON in `evals/fixtures/`; each run's scores are saved to `evals/results/` with the date. Evals run manually, never in CI.
 - Claude may draft fictional resumes and job descriptions for fixtures, but **never writes or edits the "must include" labels** — the two team members label them independently.
 - Never weaken a validation check, loosen a Zod schema, or edit a fixture to make a test or eval pass.
