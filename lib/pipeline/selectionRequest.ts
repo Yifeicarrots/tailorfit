@@ -3,6 +3,7 @@ import { z } from "zod";
 import type { CallClaude } from "@/lib/claude";
 import type { ExperienceLibrary } from "@/lib/types";
 import { selectExperiences, type SelectionOutcome } from "./experienceSelector";
+import { checkRequestSize } from "./requestLimits";
 
 const jobDescriptionSchema = z.string().trim().min(1);
 
@@ -18,6 +19,8 @@ export async function selectFromRequest(
   if (library.length === 0) {
     return { ok: false, error: "Add at least one item to your library first" };
   }
+  const size = checkRequestSize(library, parsed.data);
+  if (!size.ok) return size;
   try {
     return await selectExperiences({ library, jobDescription: parsed.data }, callClaude);
   } catch (error) {
