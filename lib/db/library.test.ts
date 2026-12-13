@@ -55,3 +55,39 @@ describe("saveItem — adding", () => {
     expect(await listLibrary(db, "user-a")).toEqual([]);
   });
 });
+
+describe("saveItem — updating", () => {
+  it("replaces an existing item in place, keeping its position", async () => {
+    const db = await migratedTestDb();
+    await saveItem(db, "user-a", item("x"));
+    await saveItem(db, "user-a", item("y"));
+    const renamed = item("x", { title: "Renamed" });
+    expect(await saveItem(db, "user-a", renamed)).toEqual({ ok: true });
+    expect(await listLibrary(db, "user-a")).toEqual([renamed, item("y")]);
+  });
+});
+
+describe("library — access between users (OWASP A01)", () => {
+  it("never shows one user's items to another", async () => {
+    const db = await migratedTestDb();
+    await saveItem(db, "user-a", item("x"));
+    expect(await listLibrary(db, "user-b")).toEqual([]);
+  });
+
+  it("doesn't let another user overwrite an item by reusing its ID", async () => {
+    const db = await migratedTestDb();
+    await saveItem(db, "user-a", item("x"));
+    await saveItem(db, "user-b", item("x", { title: "Hijacked" }));
+    expect(await listLibrary(db, "user-a")).toEqual([item("x")]);
+    expect(await listLibrary(db, "user-b")).toEqual([item("x", { title: "Hijacked" })]);
+  });
+});
+
+describe("library — SQL injection (OWASP A03)", () => {
+  it("stores SQL-looking text as plain text", async () => {
+    const db = await migratedTestDb();
+    const sneaky = item("x", { title: "x'); drop table library_items; --" });
+    await saveItem(db, "user-a", sneaky);
+    expect(await listLibrary(db, "user-a")).toEqual([sneaky]);
+  });
+});
