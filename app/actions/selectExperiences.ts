@@ -3,19 +3,19 @@
 import { claudeGuard } from "@/lib/auth/server";
 import { guardClaudeAction } from "@/lib/auth/guardClaudeAction";
 import { callClaude } from "@/lib/claude";
+import { db } from "@/lib/db/client";
+import { listLibrary } from "@/lib/db/library";
 import type { SelectionOutcome } from "@/lib/pipeline/experienceSelector";
-import { selectFromRequest } from "@/lib/pipeline/selectRequest";
-import type { ExperienceLibrary } from "@/lib/types";
+import { selectFromRequest } from "@/lib/pipeline/selectionRequest";
 
-// Server Actions are reachable by direct POST. The session and rate limit
-// are checked first; then selectFromRequest validates the arguments and
-// their size before anything is sent to Claude. The library comes from the
-// browser's storage, which the server can't read.
+// Selects from the signed-in user's own library, loaded on the server, so
+// the browser can't submit someone else's items. The job description is
+// untrusted and checked in selectFromRequest, after the session and
+// rate-limit checks.
 export async function selectExperiencesAction(
-  library: ExperienceLibrary,
-  jobDescription: string,
+  jobDescription: unknown,
 ): Promise<SelectionOutcome> {
-  return guardClaudeAction(claudeGuard, () =>
-    selectFromRequest({ library, jobDescription }, callClaude),
+  return guardClaudeAction(claudeGuard, async (userId) =>
+    selectFromRequest(jobDescription, await listLibrary(db, userId), callClaude),
   );
 }

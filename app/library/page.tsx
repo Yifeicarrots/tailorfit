@@ -1,6 +1,6 @@
 import Link from "next/link";
-import { RequireSignIn } from "../RequireSignIn";
-import { LibraryEditor } from "./LibraryEditor";
+import { Suspense } from "react";
+import { LibraryLoader } from "./LibraryLoader";
 
 export default function LibraryPage() {
   return (
@@ -18,9 +18,9 @@ export default function LibraryPage() {
           for each job.
         </p>
       </header>
-      <RequireSignIn>
-        <LibraryEditor />
-      </RequireSignIn>
+      <Suspense fallback={<p className="text-zinc-500">Loading…</p>}>
+        <LibraryLoader />
+      </Suspense>
     </main>
   );
 }

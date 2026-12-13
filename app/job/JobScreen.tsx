@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
+import { saveDraftAction } from "@/app/actions/drafts";
 import { selectExperiencesAction } from "@/app/actions/selectExperiences";
 import { formatDateRange } from "@/lib/library/formatDates";
 import {
@@ -12,16 +13,8 @@ import {
   selectedExperiences,
   unselectedItems,
 } from "@/lib/selection/selectionEdits";
-import {
-  loadJobDescription,
-  loadLibrary,
-  loadSelection,
-  saveJobDescription,
-  saveSelection,
-} from "@/lib/storage/storage";
+import type { Experience, ExperienceLibrary, SelectionResult } from "@/lib/types";
 import { MAX_JOB_DESCRIPTION_CHARS } from "@/lib/pipeline/requestLimits";
-import type { Experience, SelectionResult } from "@/lib/types";
-import { useUserStore } from "../RequireSignIn";
 
 const primaryButton =
   "rounded-md bg-zinc-900 px-4 py-2 text-sm font-medium text-white hover:bg-zinc-700 disabled:cursor-default disabled:opacity-40 disabled:hover:bg-zinc-900 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-300";
@@ -40,36 +33,51 @@ function ItemHeading({ item }: { item: Experience }) {
   );
 }
 
-export function JobScreen() {
+// The library and the saved draft are loaded on the server (JobLoader).
+export function JobScreen({
+  library,
+  initialJobDescription,
+  initialSelection,
+}: {
+  library: ExperienceLibrary;
+  initialJobDescription: string;
+  initialSelection: SelectionResult | null;
+}) {
   const router = useRouter();
-  const store = useUserStore();
-  // Rendered only on the client (inside RequireSignIn), so storage can be
-  // read while initializing state.
-  const [library] = useState(() => loadLibrary(store));
-  const [jobDescription, setJobDescription] = useState(() =>
-    loadJobDescription(store),
-  );
-  const [selection, setSelection] = useState<SelectionResult | null>(() =>
-    loadSelection(store),
-  );
+  const [jobDescription, setJobDescription] = useState(initialJobDescription);
+  const [selection, setSelection] = useState<SelectionResult | null>(initialSelection);
   const [error, setError] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
 
   // The job description and selection are always saved together, so a saved
-  // selection always belongs to the saved job description.
+  // selection always belongs to the saved job description. Resolves to
+  // whether the save worked.
+  async function saveDraft(next: SelectionResult): Promise<boolean> {
+    try {
+      const outcome = await saveDraftAction({ jobDescription, selection: next });
+      if (!outcome.ok) setError(outcome.error);
+      return outcome.ok;
+    } catch {
+      setError("Couldn't save your selection. Check your connection.");
+      return false;
+    }
+  }
+
   function persist(next: SelectionResult) {
-    saveJobDescription(store, jobDescription);
-    saveSelection(store, next);
     setSelection(next);
+    startTransition(async () => {
+      await saveDraft(next);
+    });
   }
 
   function findItems() {
     setError(null);
     startTransition(async () => {
       try {
-        const outcome = await selectExperiencesAction(library, jobDescription);
+        const outcome = await selectExperiencesAction(jobDescription);
         if (outcome.ok) {
-          persist(outcome.result);
+          setSelection(outcome.result);
+          await saveDraft(outcome.result);
         } else {
           setError(outcome.error);
         }
@@ -88,8 +96,9 @@ export function JobScreen() {
 
   function handleContinue() {
     if (!selection) return;
-    persist(selection);
-    router.push("/review");
+    startTransition(async () => {
+      if (await saveDraft(selection)) router.push("/review");
+    });
   }
 
   if (library.length === 0) {
@@ -227,7 +236,7 @@ export function JobScreen() {
               <button
                 type="button"
                 className={primaryButton}
-                disabled={picked.length === 0}
+                disabled={isPending || picked.length === 0}
                 onClick={handleContinue}
               >
                 Continue to rewriting

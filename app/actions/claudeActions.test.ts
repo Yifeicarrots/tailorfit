@@ -22,6 +22,10 @@ vi.mock("@/lib/auth/server", () => ({
   } satisfies GuardDeps,
 }));
 vi.mock("@/lib/claude", () => ({ callClaude }));
+// The selection action loads the user's library from the database.
+const listLibrary = vi.hoisted(() => vi.fn());
+vi.mock("@/lib/db/client", () => ({ db: {} }));
+vi.mock("@/lib/db/library", () => ({ listLibrary }));
 
 const { selectExperiencesAction } = await import("./selectExperiences");
 const { rewriteAction } = await import("../review/actions");
@@ -39,7 +43,7 @@ const experience: Experience = {
 const jobDescription = "Archive assistant: catalogue collections.";
 
 const actions = [
-  ["selectExperiencesAction", () => selectExperiencesAction([experience], jobDescription)],
+  ["selectExperiencesAction", () => selectExperiencesAction(jobDescription)],
   ["rewriteAction", () => rewriteAction({ experiences: [experience], jobDescription })],
 ] as const;
 
@@ -48,6 +52,8 @@ beforeEach(() => {
   guard.rateLimitOk = true;
   callClaude.mockReset();
   callClaude.mockResolvedValue("{}");
+  listLibrary.mockReset();
+  listLibrary.mockResolvedValue([experience]);
 });
 
 describe.each(actions)("%s goes through the guard", (_, run) => {

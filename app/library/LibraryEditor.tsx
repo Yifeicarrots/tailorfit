@@ -1,22 +1,15 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useTransition } from "react";
 import {
   emptyForm,
   formFromExperience,
   type ExperienceFormValues,
 } from "@/lib/library/experienceForm";
 import { formatDateRange } from "@/lib/library/formatDates";
-import {
-  addItem,
-  deleteItem,
-  sortLibrary,
-  updateItem,
-} from "@/lib/library/libraryEdits";
-import { fillEmptyLibrary } from "@/lib/library/sampleLibrary";
-import { loadLibraryWithBackup, saveLibrary } from "@/lib/storage/storage";
+import { sortLibrary } from "@/lib/library/libraryEdits";
 import type { Experience, ExperienceLibrary } from "@/lib/types";
-import { useUserStore } from "../RequireSignIn";
+import { deleteItemAction, loadSampleAction, saveItemAction } from "./actions";
 import { ExperienceForm } from "./ExperienceForm";
 
 const newId = () => crypto.randomUUID();
@@ -28,43 +21,54 @@ const secondaryButton =
 
 type Editing = { mode: "add" | "edit"; values: ExperienceFormValues } | null;
 
-export function LibraryEditor() {
-  const store = useUserStore();
-  const [initial] = useState(() => loadLibraryWithBackup(store));
-  const [library, setLibrary] = useState<ExperienceLibrary>(initial.library);
-  const [editing, setEditing] = useState<Editing>(null);
+type LibraryOutcome = Awaited<ReturnType<typeof saveItemAction>>;
 
-  function persist(next: ExperienceLibrary) {
-    saveLibrary(store, next);
-    setLibrary(next);
+export function LibraryEditor({ initialLibrary }: { initialLibrary: ExperienceLibrary }) {
+  const [library, setLibrary] = useState<ExperienceLibrary>(initialLibrary);
+  const [editing, setEditing] = useState<Editing>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [pending, startTransition] = useTransition();
+
+  // Runs a library action and shows the library as the database saved it.
+  function persist(action: () => Promise<LibraryOutcome>, onSaved?: () => void) {
+    startTransition(async () => {
+      setError(null);
+      try {
+        const outcome = await action();
+        if (!outcome.ok) {
+          setError(outcome.error);
+          return;
+        }
+        setLibrary(outcome.library);
+        onSaved?.();
+      } catch {
+        setError("Couldn't save your changes. Please try again.");
+      }
+    });
   }
 
   function handleSave(experience: Experience) {
-    if (!editing) return;
-    persist(
-      editing.mode === "add"
-        ? addItem(library, experience)
-        : updateItem(library, experience),
-    );
-    setEditing(null);
+    persist(() => saveItemAction(experience), () => setEditing(null));
   }
 
   function handleDelete(item: Experience) {
     if (!window.confirm(`Delete “${item.title}”? This can't be undone.`)) return;
-    persist(deleteItem(library, item.id));
-    if (editing?.values.id === item.id) setEditing(null);
+    persist(
+      () => deleteItemAction(item.id),
+      () => {
+        if (editing?.values.id === item.id) setEditing(null);
+      },
+    );
   }
 
   return (
-    <div className="flex flex-col gap-6">
-      {initial.backedUp && (
+    <div className="flex flex-col gap-6" aria-busy={pending}>
+      {error && (
         <p
           role="alert"
-          className="rounded-md border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900 dark:border-amber-700 dark:bg-amber-950 dark:text-amber-200"
+          className="rounded-md border border-red-300 bg-red-50 p-3 text-sm text-red-900 dark:border-red-700 dark:bg-red-950 dark:text-red-200"
         >
-          Some saved library data couldn&apos;t be read, so the library is
-          starting empty. A copy of the old data was kept in this browser
-          under your account&apos;s <code>tailorfit:library:backup</code> key.
+          {error}
         </p>
       )}
 
@@ -97,7 +101,8 @@ export function LibraryEditor() {
           <button
             type="button"
             className={secondaryButton}
-            onClick={() => persist(fillEmptyLibrary(library))}
+            disabled={pending}
+            onClick={() => persist(loadSampleAction)}
           >
             Load sample library
           </button>

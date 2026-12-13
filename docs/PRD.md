@@ -54,11 +54,9 @@ people send one generic resume everywhere and get fewer callbacks.
   session on the server and a per-user hourly limit before calling Claude.
 - Each Claude action limits its input size (job description and library), so
   one request can't send an unbounded prompt.
-- Data is stored in the browser's localStorage under a key that includes the
-  signed-in user's ID, so accounts sharing a browser don't see each other's
-  data in the app. Anyone with access to that browser can still read it with
-  the developer tools. A library lives on one device and browser only until it moves to a
-  database (#12).
+- Each user's library, job description and selection are stored in Postgres
+  (Neon), and every query is limited to the signed-in user, so the library
+  follows the account across browsers and devices.
 
 ## Out of Scope
 - Exporting to PDF or Word

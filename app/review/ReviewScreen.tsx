@@ -3,33 +3,18 @@
 import Link from "next/link";
 import { useEffect, useRef, useState, useTransition } from "react";
 import type { RewriteOutcome } from "@/lib/pipeline/resumeRewriter";
-import { selectedExperiences } from "@/lib/selection/selectionEdits";
-import type { KeyValueStore } from "@/lib/storage/storage";
-import {
-  loadJobDescription,
-  loadLibrary,
-  loadSelection,
-} from "@/lib/storage/storage";
-import { useUserStore } from "../RequireSignIn";
+import type { Experience } from "@/lib/types";
 import { rewriteAction } from "./actions";
 import { BulletComparison } from "./BulletComparison";
 
 const secondaryButton =
   "rounded-md border border-zinc-300 px-3 py-1.5 text-sm font-medium hover:bg-zinc-100 disabled:cursor-default disabled:opacity-40 dark:border-zinc-700 dark:hover:bg-zinc-800";
 
-// Reads what /job saved. Items deleted from the library since then are dropped.
-function loadRequest(store: KeyValueStore) {
-  const selection = loadSelection(store);
-  const jobDescription = loadJobDescription(store);
-  if (!selection || jobDescription.trim() === "") return null;
-  const experiences = selectedExperiences(loadLibrary(store), selection);
-  return experiences.length > 0 ? { experiences, jobDescription } : null;
-}
+type RewriteRequest = { experiences: Experience[]; jobDescription: string };
 
-export function ReviewScreen() {
-  // Rendered only on the client (inside RequireSignIn).
-  const store = useUserStore();
-  const [request] = useState(() => loadRequest(store));
+// `request` is what /job saved, loaded on the server (ReviewLoader); null
+// when there's nothing to rewrite yet.
+export function ReviewScreen({ request }: { request: RewriteRequest | null }) {
   const [outcome, setOutcome] = useState<RewriteOutcome | null>(null);
   const [isPending, startTransition] = useTransition();
   const started = useRef(false);
