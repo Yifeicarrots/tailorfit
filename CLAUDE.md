@@ -22,7 +22,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - **Auth**: Neon Auth (Managed Better Auth) via `@neon/auth`, email and password. Server instance and Claude guard in `lib/auth/server.ts`, browser client in `lib/auth/client.ts`, handler at `app/api/auth/[...path]`. Env: `NEON_AUTH_BASE_URL`, `NEON_AUTH_COOKIE_SECRET` (needed for `npm run build` too). Don't add Better Auth plugins or call `betterAuth()`; Neon hosts the auth server.
 - **Claude**: `@anthropic-ai/sdk`, model `claude-sonnet-5-5` defined once as `CLAUDE_MODEL` in `lib/config.ts` — never hardcode it elsewhere.
 - **Zod** validates every Claude JSON response.
-- **Local only.** The app runs on `localhost` and must not be deployed publicly: there is no real authentication, so a public deployment would let anyone spend the Anthropic API key.
+- **Deployment.** The app may be deployed publicly (Vercel, #14) only behind Neon Auth and the per-user hourly limit on Claude actions (20 selections or rewrites per user per hour, each up to 2 Claude calls with its retry; `lib/auth/server.ts`). Every Claude Server Action must go through `guardClaudeAction`. `ANTHROPIC_API_KEY` and the auth secrets live only in `.env.local` locally and in the host's environment variables. Rate-limit counts are stored in Postgres (`claude_calls`), so the limit holds across server instances.
 - Pages use generated route types (e.g. `LayoutProps<"/">`) from `.next/types`. Path alias `@/*` → repo root.
 
 ## Architecture
@@ -48,6 +48,21 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - Required env vars are listed in a committed `.env.example`; never commit `.env*` or put keys in code.
 - Ask before adding any dependency.
 - Track progress in GitHub issues, not in CLAUDE.md.
+
+## Security (OWASP Top 10)
+
+Check every change against the items that apply to TailorFit:
+
+- **A01 Broken Access Control**: every Claude Server Action calls `guardClaudeAction` (session, then rate limit) before parsing input. `proxy.ts` redirects pages but is not a security check. Every database query is scoped to the signed-in user (`lib/db/`).
+- **A02 Cryptographic Failures**: secrets (`ANTHROPIC_API_KEY`, `NEON_AUTH_*`, `DATABASE_URL`) only in `.env.local` or host env vars, never in code, logs, or the client bundle. No `NEXT_PUBLIC_` prefix on secrets.
+- **A03 Injection**: Zod-validate every Server Action argument and every Claude response. Parameterized SQL only. User text goes into prompts as delimited data, never as instructions.
+- **A04 Insecure Design**: the no-invention check and the per-user Claude limit are design controls. Don't bypass them.
+- **A05 Security Misconfiguration**: don't disable Next.js defaults, and don't expose stack traces or Claude responses in error messages.
+- **A06 Vulnerable and Outdated Components**: ask before adding a dependency; run `npm audit` when adding one.
+- **A07 Identification and Authentication Failures**: Neon Auth only. Don't roll custom session or password handling.
+- **A08 Software and Data Integrity Failures**: commit `package-lock.json` and Zod-check every row read from the database.
+- **A09 Security Logging and Monitoring Failures**: log auth and rate-limit failures without personal data. Never log resume content, job descriptions, or Claude responses.
+- **A10 Server-Side Request Forgery**: the server only calls Anthropic and Neon. Never fetch a URL supplied by a user.
 
 ## Testing
 

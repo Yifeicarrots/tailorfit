@@ -14,6 +14,7 @@ import {
   unselectedItems,
 } from "@/lib/selection/selectionEdits";
 import type { Experience, ExperienceLibrary, SelectionResult } from "@/lib/types";
+import { MAX_JOB_DESCRIPTION_CHARS } from "@/lib/pipeline/requestLimits";
 
 const primaryButton =
   "rounded-md bg-zinc-900 px-4 py-2 text-sm font-medium text-white hover:bg-zinc-700 disabled:cursor-default disabled:opacity-40 disabled:hover:bg-zinc-900 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-300";
@@ -124,6 +125,7 @@ export function JobScreen({
         <textarea
           id="job-description"
           rows={10}
+          maxLength={MAX_JOB_DESCRIPTION_CHARS}
           value={jobDescription}
           onChange={(event) => handleJobDescriptionChange(event.target.value)}
           placeholder="Paste the full job posting here"
