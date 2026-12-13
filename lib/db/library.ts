@@ -3,6 +3,7 @@ import {
   experienceSchema,
   type ExperienceLibrary,
 } from "@/lib/types";
+import { sampleLibrary } from "@/lib/library/sampleLibrary";
 import type { Db } from "./db";
 
 type Outcome = { ok: true } | { ok: false; error: string };
@@ -70,4 +71,19 @@ export async function saveItem(db: Db, userId: string, item: unknown): Promise<O
 
 export async function deleteItem(db: Db, userId: string, id: string): Promise<void> {
   await db.query("delete from library_items where user_id = $1 and id = $2", [userId, id]);
+}
+
+// One statement, so it inserts the whole sample or nothing, and only when
+// the user has no items.
+export async function fillWithSample(db: Db, userId: string): Promise<void> {
+  await db.query(
+    `insert into library_items
+       (user_id, id, position, type, title, organization, start_date, end_date, bullets)
+     select $1, e.item->>'id', e.ord - 1, e.item->>'type', e.item->>'title',
+            e.item->>'organization', e.item->>'startDate', e.item->>'endDate',
+            e.item->'bullets'
+       from jsonb_array_elements($2::jsonb) with ordinality as e(item, ord)
+      where not exists (select 1 from library_items where user_id = $1)`,
+    [userId, JSON.stringify(sampleLibrary)],
+  );
 }
