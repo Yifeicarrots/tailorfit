@@ -19,7 +19,8 @@ function e2eEnv(): Record<string, string> {
   );
 }
 
-const env = { ...e2eEnv(), ...process.env } as Record<string, string>;
+// E2E never calls the real Claude API: lib/fakeClaude.ts answers instead.
+const env = { ...e2eEnv(), ...process.env, TAILORFIT_FAKE_CLAUDE: "1" } as Record<string, string>;
 
 export default defineConfig({
   testDir: "e2e",

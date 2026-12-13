@@ -106,11 +106,10 @@ test("the job and review screens say what to do first", async ({ page }) => {
   await expect(main(page).getByText("There's no selection to rewrite yet.")).toBeVisible();
 });
 
-// The steps that need Claude run on fixed responses from demo mode (#11),
-// so CI needs no API key. Until #11 lands, this test is skipped.
-test.describe("with demo-mode responses", () => {
-  test.skip(process.env.TAILORFIT_DEMO_MODE !== "1", "needs demo mode (#11)");
-
+// Claude's answers come from lib/fakeClaude.ts (playwright.config.ts sets
+// TAILORFIT_FAKE_CLAUDE=1): it picks the first three items and keeps every
+// bullet unchanged, so CI needs no API key.
+test.describe("with fake Claude responses", () => {
   test("select, adjust the selection, then accept every rewrite", async ({ page }) => {
     await signUp(page);
     await loadSample(page);
@@ -130,7 +129,12 @@ test.describe("with demo-mode responses", () => {
     await main(page).getByRole("button", { name: "Continue to rewriting" }).click();
     await expect(page).toHaveURL(/\/review$/);
 
-    const accept = main(page).getByRole("button", { name: /^Accept( original)?$/ });
+    // An accepted bullet keeps its Accept button, disabled, so count only
+    // the enabled ones.
+    const accept = main(page).getByRole("button", {
+      name: /^Accept( original)?$/,
+      disabled: false,
+    });
     await expect(accept.first()).toBeVisible();
     while ((await accept.count()) > 0) await accept.first().click();
     await expect(main(page).getByText("Accept or edit every bullet")).toHaveCount(0);
