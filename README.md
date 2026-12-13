@@ -79,7 +79,7 @@ Every step is its own commit, named `test(scope): [red] …` → `feat(scope): [
 
 ## Running it locally
 
-TailorFit can be deployed publicly (Vercel, #14) behind Neon Auth (email and password) and a per-user limit of 20 Claude calls per hour, so a public URL can't run up the API bill. The API key and auth secrets live only in `.env.local` or the host's environment variables. Until #12, the rate-limit counts are kept in memory per server instance.
+TailorFit can be deployed publicly (Vercel, #14) behind Neon Auth (email and password) and a per-user limit of 20 Claude actions (selections or rewrites, each up to 2 Claude calls) per hour, so a public URL can't run up the API bill. The API key and auth secrets live only in `.env.local` or the host's environment variables. Until #12, the rate-limit counts are kept in memory per server instance.
 
 ```bash
 npm install                 # npm ci currently fails: package-lock.json is out of sync
