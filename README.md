@@ -85,8 +85,11 @@ Every pull request also gets a preview at https://tailorfit-preview.vercel.app, 
 
 ## Running it locally
 
+Anyone can sign up, so every Claude call requires a signed-in user and counts against a per-user limit of 20 Claude actions (selections or rewrites) per hour, stored in Neon Postgres with each user's library and drafts.
+
 ```bash
 npm install
+brew install gitleaks jq && git config core.hooksPath .githooks  # secrets check on commit; jq is needed by the Claude Code hooks
 neon link && neon env pull                   # database and Neon Auth URLs into .env.local
 echo "NEON_AUTH_COOKIE_SECRET=$(openssl rand -base64 32)" >> .env.local
 echo "ANTHROPIC_API_KEY=<your key>" >> .env.local

@@ -23,7 +23,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - **Claude**: `@anthropic-ai/sdk`, model `claude-sonnet-5-5` defined once as `CLAUDE_MODEL` in `lib/config.ts` — never hardcode it elsewhere.
 - **Zod** validates every Claude JSON response.
 - **Deployment**: Vercel project `kangroo/tailorfit`, production at https://tailorfit-chi.vercel.app. `.github/workflows/deploy.yml` deploys a preview for each PR (aliased to https://tailorfit-preview.vercel.app) and production on every push to `main`. Vercel builds remotely; `vercel.json` runs `npm run db:migrate` before `next build`. Production uses the Neon `production` branch, previews the `preview` branch. Setup and secrets: `docs/deploy.md`.
-- **Public deploys are safe only because** every Claude call needs a signed-in user and passes the hourly limit (`guardClaudeAction`). Never add a Claude path that skips it. Secrets live in Vercel as Secret-type env vars; never `NEXT_PUBLIC_` anything sensitive. A new Vercel domain must be added to that Neon branch's trusted domains (`neon neon-auth domain add`) or sign-in fails.
+- **Public deploys are safe only because** every Claude call needs a signed-in user and passes the per-user hourly limit (`guardClaudeAction`; 20 selections or rewrites per user per hour, each up to 2 Claude calls with its retry, counted in Postgres `claude_calls` so the limit holds across instances). Never add a Claude path that skips it. Secrets live only in `.env.local` locally and in Vercel as Secret-type env vars; never `NEXT_PUBLIC_` anything sensitive. A new Vercel domain must be added to that Neon branch's trusted domains (`neon neon-auth domain add`) or sign-in fails.
 - Pages use generated route types (e.g. `LayoutProps<"/">`) from `.next/types`. Path alias `@/*` → repo root.
 
 ## Architecture
@@ -49,6 +49,21 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - Required env vars are listed in a committed `.env.example`; never commit `.env*` or put keys in code.
 - Ask before adding any dependency.
 - Track progress in GitHub issues, not in CLAUDE.md.
+
+## Security (OWASP Top 10)
+
+Check every change against the items that apply to TailorFit:
+
+- **A01 Broken Access Control**: every Claude Server Action calls `guardClaudeAction` (session, then rate limit) before parsing input. `proxy.ts` redirects pages but is not a security check. Every database query is scoped to the signed-in user (`lib/db/`).
+- **A02 Cryptographic Failures**: secrets (`ANTHROPIC_API_KEY`, `NEON_AUTH_*`, `DATABASE_URL`) only in `.env.local` or host env vars, never in code, logs, or the client bundle. No `NEXT_PUBLIC_` prefix on secrets.
+- **A03 Injection**: Zod-validate every Server Action argument and every Claude response. Parameterized SQL only. User text goes into prompts as delimited data, never as instructions.
+- **A04 Insecure Design**: the no-invention check and the per-user Claude limit are design controls. Don't bypass them.
+- **A05 Security Misconfiguration**: don't disable Next.js defaults, and don't expose stack traces or Claude responses in error messages.
+- **A06 Vulnerable and Outdated Components**: ask before adding a dependency; run `npm audit` when adding one.
+- **A07 Identification and Authentication Failures**: Neon Auth only. Don't roll custom session or password handling.
+- **A08 Software and Data Integrity Failures**: commit `package-lock.json` and Zod-check every row read from the database.
+- **A09 Security Logging and Monitoring Failures**: log auth and rate-limit failures without personal data. Never log resume content, job descriptions, or Claude responses.
+- **A10 Server-Side Request Forgery**: the server only calls Anthropic and Neon. Never fetch a URL supplied by a user.
 
 ## Testing
 

@@ -3,17 +3,16 @@
 import Link from "next/link";
 import { useEffect, useRef, useState, useTransition } from "react";
 import type { RewriteOutcome } from "@/lib/pipeline/resumeRewriter";
-import type { Experience } from "@/lib/types";
+import type { RewriteRequest } from "@/lib/review/rewriteRequestFromDraft";
 import { rewriteAction } from "./actions";
 import { BulletComparison } from "./BulletComparison";
 
 const secondaryButton =
   "rounded-md border border-zinc-300 px-3 py-1.5 text-sm font-medium hover:bg-zinc-100 disabled:cursor-default disabled:opacity-40 dark:border-zinc-700 dark:hover:bg-zinc-800";
 
-type RewriteRequest = { experiences: Experience[]; jobDescription: string };
-
 // `request` is what /job saved, loaded on the server (ReviewLoader); null
-// when there's nothing to rewrite yet.
+// when there's nothing to rewrite yet. rewriteAction loads the same request
+// on the server itself rather than taking it from here.
 export function ReviewScreen({ request }: { request: RewriteRequest | null }) {
   const [outcome, setOutcome] = useState<RewriteOutcome | null>(null);
   const [isPending, startTransition] = useTransition();
@@ -24,7 +23,7 @@ export function ReviewScreen({ request }: { request: RewriteRequest | null }) {
     startTransition(async () => {
       setOutcome(null);
       try {
-        setOutcome(await rewriteAction(request));
+        setOutcome(await rewriteAction());
       } catch {
         setOutcome({
           ok: false,
