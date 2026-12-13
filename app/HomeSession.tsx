@@ -17,8 +17,11 @@ export async function HomeSession() {
     return (
       <section className="flex flex-col gap-4">
         <h2 className="text-xl font-semibold">Welcome back, {user.name}</h2>
-        <div className="flex gap-2">
-          <Link href="/library" className={buttonClass}>
+        <div className="flex flex-wrap gap-2">
+          <Link href="/job" className={buttonClass}>
+            Tailor for a job
+          </Link>
+          <Link href="/library" className={secondaryClass}>
             Manage your library
           </Link>
           <SignOutButton />

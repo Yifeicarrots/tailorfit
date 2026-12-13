@@ -3,8 +3,12 @@ import {
   clearUserName,
   loadLibrary,
   loadLibraryWithBackup,
+  loadJobDescription,
+  loadSelection,
   loadUserName,
+  saveJobDescription,
   saveLibrary,
+  saveSelection,
   saveUserName,
   type KeyValueStore,
 } from "@/lib/storage/storage";
@@ -127,5 +131,61 @@ describe("demo user name storage", () => {
     expect(loadUserName(store)).toBeNull();
     store.data.set("tailorfit:userName", JSON.stringify(42));
     expect(loadUserName(store)).toBeNull();
+  });
+});
+
+describe("job description storage", () => {
+  it("returns an empty string when nothing is stored", () => {
+    expect(loadJobDescription(fakeStore())).toBe("");
+  });
+
+  it("returns the saved job description", () => {
+    const store = fakeStore();
+    saveJobDescription(store, "Junior data analyst at Harborview Transit");
+    expect(loadJobDescription(store)).toBe(
+      "Junior data analyst at Harborview Transit",
+    );
+  });
+
+  it("returns an empty string instead of throwing on corrupted or invalid data", () => {
+    const store = fakeStore();
+    store.data.set("tailorfit:jobDescription", "{not valid json");
+    expect(loadJobDescription(store)).toBe("");
+    store.data.set("tailorfit:jobDescription", JSON.stringify(42));
+    expect(loadJobDescription(store)).toBe("");
+  });
+});
+
+describe("selection storage", () => {
+  const selection = {
+    selected: [
+      { id: "exp-1", reason: "Dashboards match the reporting work" },
+      { id: "proj-1", reason: "Added by you" },
+    ],
+  };
+
+  it("returns null when nothing is stored", () => {
+    expect(loadSelection(fakeStore())).toBeNull();
+  });
+
+  it("returns the saved selection", () => {
+    const store = fakeStore();
+    saveSelection(store, selection);
+    expect(loadSelection(store)).toEqual(selection);
+  });
+
+  it("returns null instead of throwing on corrupted JSON", () => {
+    const store = fakeStore();
+    store.data.set("tailorfit:selection", "{not valid json");
+    expect(loadSelection(store)).toBeNull();
+  });
+
+  it("returns null when data fails the selection schema", () => {
+    const store = fakeStore();
+    store.data.set(
+      "tailorfit:selection",
+      JSON.stringify({ selected: [{ id: "exp-1", reason: "" }] }),
+    );
+    expect(loadSelection(store)).toBeNull();
   });
 });
