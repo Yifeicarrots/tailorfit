@@ -1,0 +1,47 @@
+# Playwright E2E tests on every PR and push to main. The app runs on the
+# runner against the Neon `e2e` branch (never production or preview data).
+# Needs repo secrets E2E_DATABASE_URL, E2E_DATABASE_URL_UNPOOLED and
+# E2E_NEON_AUTH_BASE_URL (from `neon env pull --branch e2e`).
+name: E2E
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: e2e-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      DATABASE_URL: ${{ secrets.E2E_DATABASE_URL }}
+      DATABASE_URL_UNPOOLED: ${{ secrets.E2E_DATABASE_URL_UNPOOLED }}
+      NEON_AUTH_BASE_URL: ${{ secrets.E2E_NEON_AUTH_BASE_URL }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      # A throwaway cookie secret per run; masked so it never shows in logs.
+      - shell: bash
+        run: |
+          secret=$(openssl rand -base64 32)
+          echo "::add-mask::$secret"
+          echo "NEON_AUTH_COOKIE_SECRET=$secret" >> "$GITHUB_ENV"
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:e2e
+      - if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: playwright-report/
+          retention-days: 7
