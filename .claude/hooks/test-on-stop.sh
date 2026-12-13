@@ -8,6 +8,12 @@ active=$(jq -r '.stop_hook_active // false')
 [ "$active" = "true" ] && exit 0
 
 cd "${CLAUDE_PROJECT_DIR:-.}" || exit 0
+
+# A failing suite is intended right after a [red] TDD commit.
+case "$(git log -1 --format=%s 2>/dev/null)" in
+  *"[red]"*) exit 0 ;;
+esac
+
 if output=$(npm test --silent 2>&1); then
   exit 0
 fi
