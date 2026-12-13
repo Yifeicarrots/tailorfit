@@ -105,6 +105,31 @@ describe("lint-edited-file.sh", () => {
     expect(result.stdout.trim().split("\n")).toHaveLength(1);
     expect(result.stdout).toMatch(/node_modules/);
   });
+
+  it("reports real lint errors to Claude with ESLint's output", () => {
+    // ESLint ignores files outside the project, so the file must live in the repo.
+    const dir = mkdtempSync(path.join(repoRoot, "tmp-hooks-test-"));
+    tempDirs.push(dir);
+    const file = path.join(dir, "bad.ts");
+    writeFileSync(file, "export const x: any = 1;\n");
+    const result = runHook("lint-edited-file.sh", { tool_input: { file_path: file } });
+    expect(result.status).toBe(2);
+    expect(result.stderr).toMatch(/no-explicit-any/);
+  });
+
+  it.each([
+    [1, 2],
+    [2, 0],
+  ])("when ESLint exits %i, the hook exits %i (only lint problems go back to Claude)", (eslintExit, hookExit) => {
+    const project = makeTempDir();
+    mkdirSync(path.join(project, "node_modules", ".bin"), { recursive: true });
+    const fakeEslint = path.join(project, "node_modules", ".bin", "eslint");
+    writeFileSync(fakeEslint, `#!/bin/sh\necho "fake eslint output"\nexit ${eslintExit}\n`, { mode: 0o755 });
+    const file = path.join(project, "file.ts");
+    writeFileSync(file, "export const x = 1;\n");
+    const result = runHook("lint-edited-file.sh", { tool_input: { file_path: file } }, { projectDir: project });
+    expect(result.status).toBe(hookExit);
+  });
 });
 
 describe("test-on-stop.sh", () => {
