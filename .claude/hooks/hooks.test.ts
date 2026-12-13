@@ -71,6 +71,14 @@ describe("protect-files.sh", () => {
     expect(edit(filePath).status).toBe(2);
   });
 
+  // Bypass reproduced in the second C.L.E.A.R. re-check: newline in the path.
+  it.each([
+    ["root log", `${repoRoot}/x\n/../mcp-demo.txt`],
+    [".env file", `${repoRoot}/x\n/../.env.local`],
+  ])("blocks a path with a newline (%s)", (_label, filePath) => {
+    expect(edit(filePath).status).toBe(2);
+  });
+
   it("blocks a relative path to a root log", () => {
     expect(edit("./nope/../run1-issue3.txt").status).toBe(2);
   });
