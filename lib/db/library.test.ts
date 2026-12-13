@@ -1,0 +1,57 @@
+import { describe, expect, it } from "vitest";
+import { listLibrary, saveItem } from "@/lib/db/library";
+import { loadMigrations } from "@/lib/db/migrationFiles";
+import { migratedTestDb } from "@/lib/db/testDb";
+import type { Experience } from "@/lib/types";
+
+// Fictional person.
+function item(id: string, overrides: Partial<Experience> = {}): Experience {
+  return {
+    id,
+    type: "experience",
+    title: `Role ${id}`,
+    organization: "Maplewood Robotics",
+    startDate: "2025-06",
+    endDate: "2025-08",
+    bullets: [{ id: `${id}-b1`, text: "Built a telemetry dashboard" }],
+    ...overrides,
+  };
+}
+
+describe("loadMigrations", () => {
+  it("loads the .sql files in db/migrations, sorted by name", async () => {
+    const migrations = await loadMigrations();
+    expect(migrations.length).toBeGreaterThan(0);
+    const names = migrations.map((migration) => migration.name);
+    expect(names).toEqual(names.toSorted());
+    expect(names[0]).toMatch(/^001_/);
+  });
+});
+
+describe("listLibrary", () => {
+  it("returns an empty library for a new user", async () => {
+    const db = await migratedTestDb();
+    expect(await listLibrary(db, "user-a")).toEqual([]);
+  });
+});
+
+describe("saveItem — adding", () => {
+  it("adds items that come back in the order they were saved", async () => {
+    const db = await migratedTestDb();
+    const project = item("p", {
+      type: "project",
+      organization: undefined,
+      endDate: null,
+    });
+    expect(await saveItem(db, "user-a", item("x"))).toEqual({ ok: true });
+    expect(await saveItem(db, "user-a", project)).toEqual({ ok: true });
+    expect(await listLibrary(db, "user-a")).toEqual([item("x"), project]);
+  });
+
+  it("rejects an item that fails the experience schema without saving it", async () => {
+    const db = await migratedTestDb();
+    const outcome = await saveItem(db, "user-a", { ...item("x"), bullets: [] });
+    expect(outcome).toEqual({ ok: false, error: "The item is invalid" });
+    expect(await listLibrary(db, "user-a")).toEqual([]);
+  });
+});
