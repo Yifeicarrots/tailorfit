@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { listLibrary, saveItem } from "@/lib/db/library";
+import { deleteItem, listLibrary, saveItem } from "@/lib/db/library";
 import { loadMigrations } from "@/lib/db/migrationFiles";
 import { migratedTestDb } from "@/lib/db/testDb";
 import type { Experience } from "@/lib/types";
@@ -89,5 +89,22 @@ describe("library — SQL injection (OWASP A03)", () => {
     const sneaky = item("x", { title: "x'); drop table library_items; --" });
     await saveItem(db, "user-a", sneaky);
     expect(await listLibrary(db, "user-a")).toEqual([sneaky]);
+  });
+});
+
+describe("deleteItem", () => {
+  it("removes the user's item and keeps the rest", async () => {
+    const db = await migratedTestDb();
+    await saveItem(db, "user-a", item("x"));
+    await saveItem(db, "user-a", item("y"));
+    await deleteItem(db, "user-a", "x");
+    expect(await listLibrary(db, "user-a")).toEqual([item("y")]);
+  });
+
+  it("can't delete another user's item with the same ID", async () => {
+    const db = await migratedTestDb();
+    await saveItem(db, "user-a", item("x"));
+    await deleteItem(db, "user-b", "x");
+    expect(await listLibrary(db, "user-a")).toEqual([item("x")]);
   });
 });
