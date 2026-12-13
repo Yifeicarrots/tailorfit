@@ -13,6 +13,7 @@ import {
   sortLibrary,
   updateItem,
 } from "@/lib/library/libraryEdits";
+import { fillEmptyLibrary } from "@/lib/library/sampleLibrary";
 import { browserStore } from "@/lib/storage/browserStore";
 import { loadLibraryWithBackup, saveLibrary } from "@/lib/storage/storage";
 import type { Experience, ExperienceLibrary } from "@/lib/types";
@@ -87,9 +88,19 @@ export function LibraryEditor() {
       )}
 
       {library.length === 0 ? (
-        <p className="text-zinc-600 dark:text-zinc-400">
-          Your library is empty. Add your first experience or project.
-        </p>
+        <div className="flex flex-col items-start gap-3">
+          <p className="text-zinc-600 dark:text-zinc-400">
+            Your library is empty. Add your first experience or project, or
+            load a fictional sample library to try the app.
+          </p>
+          <button
+            type="button"
+            className={secondaryButton}
+            onClick={() => persist(fillEmptyLibrary(library))}
+          >
+            Load sample library
+          </button>
+        </div>
       ) : (
         <ul className="flex flex-col gap-4">
           {sortLibrary(library).map((item) =>
