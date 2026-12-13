@@ -1,4 +1,5 @@
 import type { RateLimitOutcome } from "./rateLimit";
+import { withUser } from "./withUser";
 
 type Failure = { ok: false; error: string };
 
@@ -7,16 +8,15 @@ export type GuardDeps = {
   checkRateLimit: (userId: string) => Promise<RateLimitOutcome>;
 };
 
-// Server Actions are public endpoints, so every Claude call checks the
-// session on the server first, then the user's rate limit. Signed-out
-// requests never count against a limit.
+// Every Claude call checks the session first (withUser), then the user's
+// rate limit. Signed-out requests never count against a limit.
 export async function guardClaudeAction<T>(
   deps: GuardDeps,
   run: (userId: string) => Promise<T>,
 ): Promise<T | Failure> {
-  const userId = await deps.getUserId();
-  if (userId === null) return { ok: false, error: "Please sign in first" };
-  const limit = await deps.checkRateLimit(userId);
-  if (!limit.ok) return limit;
-  return run(userId);
+  return withUser(deps.getUserId, async (userId): Promise<T | Failure> => {
+    const limit = await deps.checkRateLimit(userId);
+    if (!limit.ok) return limit;
+    return run(userId);
+  });
 }
