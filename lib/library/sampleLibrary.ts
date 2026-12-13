@@ -67,3 +67,8 @@ export const sampleLibrary: ExperienceLibrary = [
     ],
   },
 ];
+
+// Only an empty library gets the sample, so saved items are never overwritten.
+export function fillEmptyLibrary(library: ExperienceLibrary): ExperienceLibrary {
+  return library.length === 0 ? sampleLibrary : library;
+}
