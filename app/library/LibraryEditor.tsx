@@ -14,9 +14,9 @@ import {
   updateItem,
 } from "@/lib/library/libraryEdits";
 import { fillEmptyLibrary } from "@/lib/library/sampleLibrary";
-import { browserStore } from "@/lib/storage/browserStore";
 import { loadLibraryWithBackup, saveLibrary } from "@/lib/storage/storage";
 import type { Experience, ExperienceLibrary } from "@/lib/types";
+import { useUserStore } from "../RequireSignIn";
 import { ExperienceForm } from "./ExperienceForm";
 
 const newId = () => crypto.randomUUID();
@@ -29,12 +29,13 @@ const secondaryButton =
 type Editing = { mode: "add" | "edit"; values: ExperienceFormValues } | null;
 
 export function LibraryEditor() {
-  const [initial] = useState(() => loadLibraryWithBackup(browserStore()));
+  const store = useUserStore();
+  const [initial] = useState(() => loadLibraryWithBackup(store));
   const [library, setLibrary] = useState<ExperienceLibrary>(initial.library);
   const [editing, setEditing] = useState<Editing>(null);
 
   function persist(next: ExperienceLibrary) {
-    saveLibrary(browserStore(), next);
+    saveLibrary(store, next);
     setLibrary(next);
   }
 
@@ -63,7 +64,7 @@ export function LibraryEditor() {
         >
           Some saved library data couldn&apos;t be read, so the library is
           starting empty. A copy of the old data was kept in this browser
-          under <code>tailorfit:library:backup</code>.
+          under your account&apos;s <code>tailorfit:library:backup</code> key.
         </p>
       )}
 

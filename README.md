@@ -79,13 +79,13 @@ Every step is its own commit, named `test(scope): [red] …` → `feat(scope): [
 
 ## Running it locally
 
-TailorFit runs on `localhost` only and must not be deployed publicly: there is no real authentication, so a public deployment would let anyone spend the API key.
+TailorFit can be deployed publicly (Vercel, #14) behind Neon Auth (email and password) and a per-user limit of 20 Claude actions (selections or rewrites, each up to 2 Claude calls) per hour, so a public URL can't run up the API bill. The API key and auth secrets live only in `.env.local` or the host's environment variables. Until #12, the rate-limit counts are kept in memory per server instance.
 
 ```bash
 npm install                 # npm ci currently fails: package-lock.json is out of sync
-cp .env.example .env.local  # then add your ANTHROPIC_API_KEY
+cp .env.example .env.local  # then add ANTHROPIC_API_KEY and the NEON_AUTH_* values
 npm run dev                 # http://localhost:3000
 npm test                    # unit tests (no network, no API key)
 ```
 
-Pages: `/` (demo sign-in), `/library` (experience library), `/review` (bullet comparison, on fictional sample data until the rewriter's Server Action is connected).
+Pages: `/` (home), `/auth/sign-in` and `/auth/sign-up` (Neon Auth), `/library` (experience library), `/job` (job description and selection review), `/review` (rewrites and bullet comparison).

@@ -4,12 +4,13 @@ import Link from "next/link";
 import { useEffect, useRef, useState, useTransition } from "react";
 import type { RewriteOutcome } from "@/lib/pipeline/resumeRewriter";
 import { selectedExperiences } from "@/lib/selection/selectionEdits";
-import { browserStore } from "@/lib/storage/browserStore";
+import type { KeyValueStore } from "@/lib/storage/storage";
 import {
   loadJobDescription,
   loadLibrary,
   loadSelection,
 } from "@/lib/storage/storage";
+import { useUserStore } from "../RequireSignIn";
 import { rewriteAction } from "./actions";
 import { BulletComparison } from "./BulletComparison";
 
@@ -17,8 +18,7 @@ const secondaryButton =
   "rounded-md border border-zinc-300 px-3 py-1.5 text-sm font-medium hover:bg-zinc-100 disabled:cursor-default disabled:opacity-40 dark:border-zinc-700 dark:hover:bg-zinc-800";
 
 // Reads what /job saved. Items deleted from the library since then are dropped.
-function loadRequest() {
-  const store = browserStore();
+function loadRequest(store: KeyValueStore) {
   const selection = loadSelection(store);
   const jobDescription = loadJobDescription(store);
   if (!selection || jobDescription.trim() === "") return null;
@@ -28,7 +28,8 @@ function loadRequest() {
 
 export function ReviewScreen() {
   // Rendered only on the client (inside RequireSignIn).
-  const [request] = useState(loadRequest);
+  const store = useUserStore();
+  const [request] = useState(() => loadRequest(store));
   const [outcome, setOutcome] = useState<RewriteOutcome | null>(null);
   const [isPending, startTransition] = useTransition();
   const started = useRef(false);

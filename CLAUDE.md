@@ -18,15 +18,17 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - **Next.js 16.4 / React 19.3, App Router** (`app/`, no `src/`). APIs differ from older Next.js — read `node_modules/next/dist/docs/` first.
 - **`cacheComponents: true`**: fetching is dynamic by default, caching is opt-in via `"use cache"`, uncached dynamic data must sit under `<Suspense>`. **`partialPrefetching: true`** is also on.
 - **Tailwind CSS v4** via a Turbopack loader rule (no `postcss.config`/`tailwind.config`); tokens in `app/globals.css` under `@theme inline`. Utility classes only — no CSS modules or component library.
-- **Storage**: the browser's `localStorage`, behind a single module in `lib/storage/`. Data lives on one device and browser only. Sign-in is a demo with no real authentication.
+- **Storage**: the browser's `localStorage`, behind a single module in `lib/storage/`. Keys are scoped to the signed-in user with `userStore(browserStore(), userId)`; client components get that store from `useUserStore()` inside `RequireSignIn`, never from `browserStore()` directly. Data lives on one device and browser only (until #12 moves it to Postgres).
+- **Auth**: Neon Auth (Managed Better Auth) via `@neon/auth`, email and password. Server instance and Claude guard in `lib/auth/server.ts`, browser client in `lib/auth/client.ts`, handler at `app/api/auth/[...path]`. Env: `NEON_AUTH_BASE_URL`, `NEON_AUTH_COOKIE_SECRET` (needed for `npm run build` too). Don't add Better Auth plugins or call `betterAuth()`; Neon hosts the auth server.
 - **Claude**: `@anthropic-ai/sdk`, model `claude-sonnet-5-5` defined once as `CLAUDE_MODEL` in `lib/config.ts` — never hardcode it elsewhere.
 - **Zod** validates every Claude JSON response.
-- **Local only.** The app runs on `localhost` and must not be deployed publicly: there is no real authentication, so a public deployment would let anyone spend the Anthropic API key.
+- **Deployment.** The app may be deployed publicly (Vercel, #14) only behind Neon Auth and the per-user hourly limit on Claude actions (20 selections or rewrites per user per hour, each up to 2 Claude calls with its retry; `lib/auth/server.ts`). Every Claude Server Action must go through `guardClaudeAction`. `ANTHROPIC_API_KEY` and the auth secrets live only in `.env.local` locally and in the host's environment variables. Until #12 moves the rate-limit store to Postgres, the counts are kept in memory per server instance, so on a serverless deploy the limit is approximate.
 - Pages use generated route types (e.g. `LayoutProps<"/">`) from `.next/types`. Path alias `@/*` → repo root.
 
 ## Architecture
 
 - **Server Actions** run the pipeline. Selection and rewriting are **two separate actions** so the user can adjust the selection in between.
+- **Every Server Action that calls Claude** wraps its body in `guardClaudeAction(claudeGuard, …)` (`lib/auth/`): it checks the session, then the per-user hourly limit, before any input is parsed or Claude is called. `proxy.ts` only redirects pages; it is not the security check.
 - **Storage** goes through `lib/storage/` only. Nothing else touches `localStorage` directly. Server Actions can't read browser storage, so client components load data from `lib/storage/` and pass it to the actions as arguments.
 - **Pipeline code** lives in framework-free modules under `lib/pipeline/` (`experienceSelector.ts`, `resumeRewriter.ts`, `validate.ts`, `prompts.ts`). Prompts stay in `prompts.ts`, not inline.
 - **Claude access**: `lib/claude.ts` is the only module that uses the SDK. It exports `callClaude(system, prompt)` and the testable factory `createCallClaude(client)`.
@@ -46,6 +48,21 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - Required env vars are listed in a committed `.env.example`; never commit `.env*` or put keys in code.
 - Ask before adding any dependency.
 - Track progress in GitHub issues, not in CLAUDE.md.
+
+## Security (OWASP Top 10)
+
+Check every change against the items that apply to TailorFit:
+
+- **A01 Broken Access Control**: every Claude Server Action calls `guardClaudeAction` (session, then rate limit) before parsing input. `proxy.ts` redirects pages but is not a security check. Once #12 lands, every query is scoped to the signed-in user.
+- **A02 Cryptographic Failures**: secrets (`ANTHROPIC_API_KEY`, `NEON_AUTH_*`, `DATABASE_URL`) only in `.env.local` or host env vars, never in code, logs, or the client bundle. No `NEXT_PUBLIC_` prefix on secrets.
+- **A03 Injection**: Zod-validate every Server Action argument and every Claude response. Parameterized SQL only (#12). User text goes into prompts as delimited data, never as instructions.
+- **A04 Insecure Design**: the no-invention check and the per-user Claude limit are design controls. Don't bypass them.
+- **A05 Security Misconfiguration**: don't disable Next.js defaults, and don't expose stack traces or Claude responses in error messages.
+- **A06 Vulnerable and Outdated Components**: ask before adding a dependency; run `npm audit` when adding one.
+- **A07 Identification and Authentication Failures**: Neon Auth only. Don't roll custom session or password handling.
+- **A08 Software and Data Integrity Failures**: commit `package-lock.json` and treat data loaded from `localStorage` as untrusted (Zod-checked in `lib/storage/`).
+- **A09 Security Logging and Monitoring Failures**: log auth and rate-limit failures without personal data. Never log resume content, job descriptions, or Claude responses.
+- **A10 Server-Side Request Forgery**: the server only calls Anthropic and Neon. Never fetch a URL supplied by a user.
 
 ## Testing
 
