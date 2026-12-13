@@ -1,0 +1,64 @@
+import {
+  experienceLibrarySchema,
+  experienceSchema,
+  type ExperienceLibrary,
+} from "@/lib/types";
+import type { Db } from "./db";
+
+type Outcome = { ok: true } | { ok: false; error: string };
+
+type ItemRow = {
+  id: string;
+  type: string;
+  title: string;
+  organization: string | null;
+  start_date: string;
+  end_date: string | null;
+  bullets: unknown;
+};
+
+// Every query is scoped to one user and uses parameters, never string-built
+// SQL. Rows are checked with the shared Zod schema on the way out.
+export async function listLibrary(db: Db, userId: string): Promise<ExperienceLibrary> {
+  const { rows } = await db.query<ItemRow>(
+    `select id, type, title, organization, start_date, end_date, bullets
+       from library_items where user_id = $1 order by position`,
+    [userId],
+  );
+  return experienceLibrarySchema.parse(
+    rows.map((row) => ({
+      id: row.id,
+      type: row.type,
+      title: row.title,
+      ...(row.organization === null ? {} : { organization: row.organization }),
+      startDate: row.start_date,
+      endDate: row.end_date,
+      bullets: row.bullets,
+    })),
+  );
+}
+
+// `item` comes from a Server Action, so it is untrusted until parsed.
+export async function saveItem(db: Db, userId: string, item: unknown): Promise<Outcome> {
+  const parsed = experienceSchema.safeParse(item);
+  if (!parsed.success) return { ok: false, error: "The item is invalid" };
+  const value = parsed.data;
+  await db.query(
+    `insert into library_items
+       (user_id, id, position, type, title, organization, start_date, end_date, bullets)
+     values ($1, $2,
+       (select coalesce(max(position) + 1, 0) from library_items where user_id = $1),
+       $3, $4, $5, $6, $7, $8)`,
+    [
+      userId,
+      value.id,
+      value.type,
+      value.title,
+      value.organization ?? null,
+      value.startDate,
+      value.endDate,
+      JSON.stringify(value.bullets),
+    ],
+  );
+  return { ok: true };
+}
