@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import type { CallClaude } from "@/lib/claude";
 import type { ExperienceLibrary } from "@/lib/types";
+import { MAX_JOB_DESCRIPTION_CHARS, MAX_LIBRARY_CHARS } from "./requestLimits";
 import { selectFromRequest } from "./selectionRequest";
 
 // Fictional person and employer.
@@ -57,5 +58,46 @@ describe("selectFromRequest — Claude errors", () => {
       ok: false,
       error: "Claude response was cut off at max_tokens",
     });
+  });
+});
+
+describe("selectFromRequest — size limits", () => {
+  const validClaude = () =>
+    vi.fn<CallClaude>(async () => JSON.stringify(validResponse));
+
+  it("accepts a job description at exactly the limit", async () => {
+    const outcome = await selectFromRequest(
+      "a".repeat(MAX_JOB_DESCRIPTION_CHARS),
+      library,
+      validClaude(),
+    );
+    expect(outcome.ok).toBe(true);
+  });
+
+  it("rejects a job description over the limit without calling Claude", async () => {
+    const callClaude = validClaude();
+    const outcome = await selectFromRequest(
+      "a".repeat(MAX_JOB_DESCRIPTION_CHARS + 1),
+      library,
+      callClaude,
+    );
+    expect(outcome).toEqual({
+      ok: false,
+      error: "The job description is too long (limit 20,000 characters)",
+    });
+    expect(callClaude).not.toHaveBeenCalled();
+  });
+
+  it("rejects a library over the size limit without calling Claude", async () => {
+    const callClaude = validClaude();
+    const huge: ExperienceLibrary = [
+      { ...library[0], bullets: [{ id: "cafe-1", text: "x".repeat(MAX_LIBRARY_CHARS) }] },
+    ];
+    const outcome = await selectFromRequest(jobDescription, huge, callClaude);
+    expect(outcome).toEqual({
+      ok: false,
+      error: "The library is too large to send (limit 100,000 characters)",
+    });
+    expect(callClaude).not.toHaveBeenCalled();
   });
 });
