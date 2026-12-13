@@ -4,6 +4,25 @@ TailorFit helps job seekers tailor their resume to a specific job. You store all
 
 Built by **Yanni Zhao** and **Yang Zhang** for the P3 Claude Code workflow assignment.
 
+## Architecture
+
+```mermaid
+flowchart LR
+  U["Browser<br/>library · job · review screens"] -->|Server Actions| G["guardClaudeAction<br/>session check + 20 Claude calls/hour"]
+  U -. "sign in" .-> A["Neon Auth"]
+  G --> S["ExperienceSelector<br/>Claude call 1"]
+  G --> R["ResumeRewriter<br/>Claude call 2"]
+  S --> V["Validation<br/>Zod · IDs exist · no invented skills or numbers"]
+  R --> V
+  V --> U
+  G --> D[("Neon Postgres<br/>library · job + selection · call counts")]
+```
+
+- **Next.js App Router.** Two separate Server Actions call Claude, one to select experiences and one to rewrite bullets, so the user can adjust the selection in between.
+- **Claude is injected** as one small `callClaude(system, prompt)` function (`lib/claude.ts`), so unit tests use a mock and E2E tests use a fake (`lib/fakeClaude.ts`, arriving with #27).
+- **Every response is validated** before the user sees it (`lib/pipeline/validate.ts`). A rewrite that adds a skill or a number gets one retry with feedback; if it still fails, the original bullet is kept and flagged.
+- **The server never trusts the browser's data.** Actions load the signed-in user's own library and selection from Postgres, and every query is limited to that user.
+
 ## For graders: where each part of the assignment is
 
 Commit hashes link to GitHub. Session logs annotated with `>>> [TAG]` notes can be searched for `>>> [` to jump between the notes.
