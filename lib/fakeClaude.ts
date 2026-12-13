@@ -1,10 +1,12 @@
 import type { CallClaude } from "./claude";
-import { SELECTOR_SYSTEM_PROMPT } from "./pipeline/prompts";
+import { REWRITER_SYSTEM_PROMPT, SELECTOR_SYSTEM_PROMPT } from "./pipeline/prompts";
 
 const FAKE_PICKS = 3;
 
+type PromptItem = { id: string; bullets: { id: string; text: string }[] };
+
 // The prompt builders embed the items as JSON inside <experiences>.
-function experiencesFrom(prompt: string): { id: string }[] {
+function experiencesFrom(prompt: string): PromptItem[] {
   const match = prompt.match(/<experiences>\n([\s\S]*?)\n<\/experiences>/);
   return match ? JSON.parse(match[1]) : [];
 }
@@ -18,6 +20,15 @@ export const fakeCallClaude: CallClaude = async (system, prompt) => {
       selected: items.map((item) => ({
         id: item.id,
         reason: "Fixed test response: not chosen by Claude",
+      })),
+    });
+  }
+  if (system === REWRITER_SYSTEM_PROMPT) {
+    // Unchanged bullets always pass the no-invention check.
+    return JSON.stringify({
+      items: experiencesFrom(prompt).map((item) => ({
+        id: item.id,
+        bullets: item.bullets.map((bullet) => ({ id: bullet.id, rewritten: bullet.text })),
       })),
     });
   }
