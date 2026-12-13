@@ -41,5 +41,12 @@ export function RequireSignIn({ children }: { children: ReactNode }) {
     );
   }
 
-  return <UserStoreContext value={store}>{children}</UserStoreContext>;
+  // Keyed by user ID so a session that switches accounts without a reload
+  // remounts the screens, instead of saving one user's state under another
+  // user's keys.
+  return (
+    <UserStoreContext key={userId} value={store}>
+      {children}
+    </UserStoreContext>
+  );
 }
