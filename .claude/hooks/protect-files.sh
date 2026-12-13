@@ -13,6 +13,7 @@ fi
 input=$(cat)
 file=$(printf '%s' "$input" | jq -r '.tool_input.file_path // .tool_input.notebook_path // empty')
 [ -z "$file" ] && exit 0
+case "$file" in *$'\n'*) echo "Blocked: the file path contains a newline, so it can't be checked safely." >&2; exit 2 ;; esac
 
 lower() { printf '%s' "$1" | tr '[:upper:]' '[:lower:]'; }
 
