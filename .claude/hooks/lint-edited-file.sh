@@ -11,10 +11,19 @@ case "$file" in
   *) exit 0 ;;
 esac
 
+cd "${CLAUDE_PROJECT_DIR:-.}" || exit 0
 [ -f "$file" ] || exit 0
 
-cd "${CLAUDE_PROJECT_DIR:-.}" || exit 0
-if ! output=$(./node_modules/.bin/eslint --no-warn-ignored "$file" 2>&1); then
+if [ ! -x ./node_modules/.bin/eslint ]; then
+  echo "ESLint hook skipped: node_modules isn't installed (run npm install)."
+  exit 0
+fi
+
+output=$(./node_modules/.bin/eslint --no-warn-ignored "$file" 2>&1)
+status=$?
+# ESLint exits 1 for lint problems; 2 means a config error or crash, which
+# Claude can't fix by editing the file, so it isn't reported as lint errors.
+if [ "$status" -eq 1 ]; then
   printf 'ESLint found problems in %s:\n%s\n' "$file" "$output" >&2
   exit 2
 fi
