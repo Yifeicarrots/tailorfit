@@ -22,10 +22,13 @@ vi.mock("@/lib/auth/server", () => ({
   } satisfies GuardDeps,
 }));
 vi.mock("@/lib/claude", () => ({ callClaude }));
-// The selection action loads the user's library from the database.
+// Both actions load the user's own data from the database: the selection
+// action their library, the rewrite action their saved draft and library.
 const listLibrary = vi.hoisted(() => vi.fn());
+const loadDraft = vi.hoisted(() => vi.fn());
 vi.mock("@/lib/db/client", () => ({ db: {} }));
 vi.mock("@/lib/db/library", () => ({ listLibrary }));
+vi.mock("@/lib/db/drafts", () => ({ loadDraft }));
 
 const { selectExperiencesAction } = await import("./selectExperiences");
 const { rewriteAction } = await import("../review/actions");
@@ -44,7 +47,7 @@ const jobDescription = "Archive assistant: catalogue collections.";
 
 const actions = [
   ["selectExperiencesAction", () => selectExperiencesAction(jobDescription)],
-  ["rewriteAction", () => rewriteAction({ experiences: [experience], jobDescription })],
+  ["rewriteAction", () => rewriteAction()],
 ] as const;
 
 beforeEach(() => {
@@ -54,6 +57,11 @@ beforeEach(() => {
   callClaude.mockResolvedValue("{}");
   listLibrary.mockReset();
   listLibrary.mockResolvedValue([experience]);
+  loadDraft.mockReset();
+  loadDraft.mockResolvedValue({
+    jobDescription,
+    selection: { selected: [{ id: experience.id, reason: "Cataloguing" }] },
+  });
 });
 
 describe.each(actions)("%s goes through the guard", (_, run) => {
