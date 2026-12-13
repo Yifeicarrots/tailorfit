@@ -19,10 +19,11 @@ lower() { printf '%s' "$1" | tr '[:upper:]' '[:lower:]'; }
 # Make the path absolute and resolve "." and ".." without touching the disk,
 # so folders that don't exist yet can't hide a "..".
 normalize() {
-  local p=$1 seg out=""
+  local p=$1 seg out="" segs
   case "$p" in /*) ;; *) p="$PWD/$p" ;; esac
-  local IFS=/
-  for seg in $p; do
+  # Split with read, not an unquoted $p, so *, ? and [...] are never globbed.
+  IFS=/ read -r -a segs <<< "$p"
+  for seg in "${segs[@]}"; do
     case "$seg" in
       "" | .) ;;
       ..) out="${out%/*}" ;;
