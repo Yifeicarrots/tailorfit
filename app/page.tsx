@@ -1,4 +1,5 @@
-import { DemoSignIn } from "./DemoSignIn";
+import { Suspense } from "react";
+import { HomeSession } from "./HomeSession";
 
 export default function Home() {
   return (
@@ -9,7 +10,9 @@ export default function Home() {
           Tailor your resume to each job, using the experiences you save once.
         </p>
       </header>
-      <DemoSignIn />
+      <Suspense fallback={<p className="text-zinc-500">Loading…</p>}>
+        <HomeSession />
+      </Suspense>
     </main>
   );
 }
