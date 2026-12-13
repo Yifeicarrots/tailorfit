@@ -83,7 +83,7 @@ TailorFit runs on `localhost` only and must not be deployed publicly: there is n
 
 ```bash
 npm install                 # npm ci currently fails: package-lock.json is out of sync
-brew install gitleaks && git config core.hooksPath .githooks  # pre-commit secrets check (once per clone)
+brew install gitleaks jq && git config core.hooksPath .githooks  # secrets check on commit; jq is needed by the Claude Code hooks
 cp .env.example .env.local  # then add your ANTHROPIC_API_KEY
 npm run dev                 # http://localhost:3000
 npm test                    # unit tests (no network, no API key)
