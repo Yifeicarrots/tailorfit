@@ -1,11 +1,6 @@
 import { describe, expect, it } from "vitest";
-import {
-  addItem,
-  deleteItem,
-  sortLibrary,
-  updateItem,
-} from "@/lib/library/libraryEdits";
-import type { Experience, ExperienceLibrary } from "@/lib/types";
+import { sortLibrary } from "@/lib/library/libraryEdits";
+import type { Experience } from "@/lib/types";
 
 // Fictional person.
 function item(id: string, overrides: Partial<Experience> = {}): Experience {
@@ -20,34 +15,6 @@ function item(id: string, overrides: Partial<Experience> = {}): Experience {
     ...overrides,
   };
 }
-
-describe("addItem", () => {
-  it("returns a new library with the item appended, leaving the input unchanged", () => {
-    const library: ExperienceLibrary = [item("a")];
-    const result = addItem(library, item("b"));
-    expect(result).toEqual([item("a"), item("b")]);
-    expect(library).toEqual([item("a")]);
-  });
-});
-
-describe("updateItem", () => {
-  it("replaces the item with the same id", () => {
-    const library = [item("a"), item("b")];
-    const edited = item("b", { title: "Renamed" });
-    expect(updateItem(library, edited)).toEqual([item("a"), edited]);
-  });
-
-  it("leaves the library unchanged when the id is unknown", () => {
-    const library = [item("a")];
-    expect(updateItem(library, item("zzz"))).toEqual([item("a")]);
-  });
-});
-
-describe("deleteItem", () => {
-  it("removes the item with the given id", () => {
-    expect(deleteItem([item("a"), item("b")], "a")).toEqual([item("b")]);
-  });
-});
 
 describe("sortLibrary", () => {
   it("puts current items first, then sorts by start date, newest first", () => {

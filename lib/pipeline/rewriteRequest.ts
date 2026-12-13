@@ -2,6 +2,7 @@ import "server-only";
 import { z } from "zod";
 import type { CallClaude } from "@/lib/claude";
 import { experienceSchema } from "@/lib/types";
+import { checkRequestSize } from "./requestLimits";
 import { rewriteResume, type RewriteOutcome } from "./resumeRewriter";
 
 // Server Actions are reachable by direct POST, so their arguments are
@@ -22,6 +23,8 @@ export async function rewriteFromRequest(
       error: "Select at least one item and enter a job description",
     };
   }
+  const size = checkRequestSize(parsed.data.experiences, parsed.data.jobDescription);
+  if (!size.ok) return size;
   try {
     return await rewriteResume(parsed.data, callClaude);
   } catch (error) {

@@ -1,6 +1,6 @@
 import Link from "next/link";
-import { RequireSignIn } from "../RequireSignIn";
-import { JobScreen } from "./JobScreen";
+import { Suspense } from "react";
+import { JobLoader } from "./JobLoader";
 
 export default function JobPage() {
   return (
@@ -19,9 +19,9 @@ export default function JobPage() {
           to rewriting.
         </p>
       </header>
-      <RequireSignIn>
-        <JobScreen />
-      </RequireSignIn>
+      <Suspense fallback={<p className="text-zinc-500">Loading…</p>}>
+        <JobLoader />
+      </Suspense>
     </main>
   );
 }

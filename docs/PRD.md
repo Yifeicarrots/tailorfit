@@ -33,8 +33,9 @@ people send one generic resume everywhere and get fewer callbacks.
    side and accept or edit it, so the final version still sounds like me.
 7. As a job seeker, I want assurance that rewrites never invent skills or numbers
    I didn't provide, so I can stand behind every line in an interview.
-8. As a job seeker, I want a simple demo sign-in (no real authentication), so I
-   can enter the app and get back to my saved library.
+8. As a job seeker, I want to create an account and sign in with my email and
+   password, so I can get back to my saved library and no one else can use the
+   app as me.
 
 ## Core Pipeline
 1. ExperienceSelector (Claude call #1): takes the experience library and job
@@ -49,11 +50,15 @@ people send one generic resume everywhere and get fewer callbacks.
 - The Anthropic API key is used only in server-side code, never in the browser.
 - Rewrites must not add skills, employers, or numbers absent from the original.
 - Sample and test data use fictional people, never real resumes.
-- Data is stored in the browser's localStorage, so a library lives on one
-  device and browser only.
+- Sign-in uses Neon Auth (email and password). Both Claude actions check the
+  session on the server and a per-user hourly limit before calling Claude.
+- Each Claude action limits its input size (job description and library), so
+  one request can't send an unbounded prompt.
+- Each user's library, job description and selection are stored in Postgres
+  (Neon), and every query is limited to the signed-in user, so the library
+  follows the account across browsers and devices.
 
 ## Out of Scope
-- User accounts and authentication
 - Exporting to PDF or Word
 - Job search or application tracking
 
