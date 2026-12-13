@@ -43,3 +43,4 @@ next-env.d.ts
 
 # Playwright MCP snapshots and console logs
 /.playwright-mcp/
+.neon

@@ -1,29 +1,21 @@
 "use server";
 
-import { z } from "zod";
+import { claudeGuard } from "@/lib/auth/server";
+import { guardClaudeAction } from "@/lib/auth/guardClaudeAction";
 import { callClaude } from "@/lib/claude";
-import {
-  selectExperiences,
-  type SelectionOutcome,
-} from "@/lib/pipeline/experienceSelector";
-import { experienceLibrarySchema, type ExperienceLibrary } from "@/lib/types";
+import { db } from "@/lib/db/client";
+import { listLibrary } from "@/lib/db/library";
+import type { SelectionOutcome } from "@/lib/pipeline/experienceSelector";
+import { selectFromRequest } from "@/lib/pipeline/selectionRequest";
 
-const jobDescriptionSchema = z.string().trim().min(1);
-
-// Server Actions are reachable by direct POST, so the arguments are checked
-// at runtime despite their types, before anything is sent to Claude. The
-// library comes from the browser's storage, which the server can't read.
+// Selects from the signed-in user's own library, loaded on the server, so
+// the browser can't submit someone else's items. The job description is
+// untrusted and checked in selectFromRequest, after the session and
+// rate-limit checks.
 export async function selectExperiencesAction(
-  library: ExperienceLibrary,
-  jobDescription: string,
+  jobDescription: unknown,
 ): Promise<SelectionOutcome> {
-  const parsedLibrary = experienceLibrarySchema.safeParse(library);
-  const parsedJob = jobDescriptionSchema.safeParse(jobDescription);
-  if (!parsedLibrary.success || !parsedJob.success) {
-    return { ok: false, error: "The library or job description is invalid" };
-  }
-  return selectExperiences(
-    { library: parsedLibrary.data, jobDescription: parsedJob.data },
-    callClaude,
+  return guardClaudeAction(claudeGuard, async (userId) =>
+    selectFromRequest(jobDescription, await listLibrary(db, userId), callClaude),
   );
 }

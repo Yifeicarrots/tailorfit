@@ -3,32 +3,17 @@
 import Link from "next/link";
 import { useEffect, useRef, useState, useTransition } from "react";
 import type { RewriteOutcome } from "@/lib/pipeline/resumeRewriter";
-import { selectedExperiences } from "@/lib/selection/selectionEdits";
-import { browserStore } from "@/lib/storage/browserStore";
-import {
-  loadJobDescription,
-  loadLibrary,
-  loadSelection,
-} from "@/lib/storage/storage";
+import type { RewriteRequest } from "@/lib/review/rewriteRequestFromDraft";
 import { rewriteAction } from "./actions";
 import { BulletComparison } from "./BulletComparison";
 
 const secondaryButton =
   "rounded-md border border-zinc-300 px-3 py-1.5 text-sm font-medium hover:bg-zinc-100 disabled:cursor-default disabled:opacity-40 dark:border-zinc-700 dark:hover:bg-zinc-800";
 
-// Reads what /job saved. Items deleted from the library since then are dropped.
-function loadRequest() {
-  const store = browserStore();
-  const selection = loadSelection(store);
-  const jobDescription = loadJobDescription(store);
-  if (!selection || jobDescription.trim() === "") return null;
-  const experiences = selectedExperiences(loadLibrary(store), selection);
-  return experiences.length > 0 ? { experiences, jobDescription } : null;
-}
-
-export function ReviewScreen() {
-  // Rendered only on the client (inside RequireSignIn).
-  const [request] = useState(loadRequest);
+// `request` is what /job saved, loaded on the server (ReviewLoader); null
+// when there's nothing to rewrite yet. rewriteAction loads the same request
+// on the server itself rather than taking it from here.
+export function ReviewScreen({ request }: { request: RewriteRequest | null }) {
   const [outcome, setOutcome] = useState<RewriteOutcome | null>(null);
   const [isPending, startTransition] = useTransition();
   const started = useRef(false);
@@ -38,7 +23,7 @@ export function ReviewScreen() {
     startTransition(async () => {
       setOutcome(null);
       try {
-        setOutcome(await rewriteAction(request));
+        setOutcome(await rewriteAction());
       } catch {
         setOutcome({
           ok: false,

@@ -1,6 +1,6 @@
 import Link from "next/link";
-import { RequireSignIn } from "../RequireSignIn";
-import { ReviewScreen } from "./ReviewScreen";
+import { Suspense } from "react";
+import { ReviewLoader } from "./ReviewLoader";
 
 export default function ReviewPage() {
   return (
@@ -18,9 +18,9 @@ export default function ReviewPage() {
           so it still sounds like you.
         </p>
       </header>
-      <RequireSignIn>
-        <ReviewScreen />
-      </RequireSignIn>
+      <Suspense fallback={<p className="text-zinc-500">Loading…</p>}>
+        <ReviewLoader />
+      </Suspense>
     </main>
   );
 }
