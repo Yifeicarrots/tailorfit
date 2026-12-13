@@ -62,6 +62,15 @@ describe("protect-files.sh", () => {
     expect(edit(`${repoRoot}/nope/../mcp-demo.txt`).status).toBe(2);
   });
 
+  // Bypass reproduced in the C.L.E.A.R. re-check: glob characters in the path.
+  it.each([
+    ["* then ..", `${repoRoot}/*/../mcp-demo.txt`],
+    ["* deeper in the path", `${repoRoot}/x/*/../../run1-issue3.txt`],
+    ["? and [...]", `${repoRoot}/?/[a-z]/../../run2-issue2.txt`],
+  ])("blocks a root log reached through glob characters (%s)", (_label, filePath) => {
+    expect(edit(filePath).status).toBe(2);
+  });
+
   it("blocks a relative path to a root log", () => {
     expect(edit("./nope/../run1-issue3.txt").status).toBe(2);
   });
@@ -116,10 +125,23 @@ describe("test-on-stop.sh", () => {
     return project;
   }
 
-  it("skips when the latest commit is a [red] TDD step", () => {
-    const project = projectWithFailingTests("test(demo): [red] add a failing test");
+  it.each(["test(demo): [red] add a failing test", "test: [red] add a failing test"])(
+    "skips when the latest commit is a [red] TDD step (%s)",
+    (subject) => {
+      const project = projectWithFailingTests(subject);
+      const result = runHook("test-on-stop.sh", { stop_hook_active: false }, { projectDir: project });
+      expect(result.status).toBe(0);
+    },
+  );
+
+  // False positive found in the C.L.E.A.R. re-check: "[red]" later in the subject.
+  it.each([
+    "fix(hooks): [green] skip test-on-stop after a [red] TDD commit",
+    "docs: explain the [red]/[green] convention",
+  ])("still reports failures when [red] is not the TDD marker (%s)", (subject) => {
+    const project = projectWithFailingTests(subject);
     const result = runHook("test-on-stop.sh", { stop_hook_active: false }, { projectDir: project });
-    expect(result.status).toBe(0);
+    expect(result.status).toBe(2);
   });
 
   it("still reports failures after a non-[red] commit", () => {
