@@ -1,6 +1,7 @@
 import "server-only";
 import Anthropic from "@anthropic-ai/sdk";
 import { CLAUDE_MODEL } from "@/lib/config";
+import { fakeCallClaude, shouldUseFakeClaude } from "./fakeClaude";
 
 type CreateParams = Anthropic.Beta.Messages.MessageCreateParamsNonStreaming;
 type BetaMessage = Anthropic.Beta.Messages.BetaMessage;
@@ -50,6 +51,8 @@ export function createCallClaude(client: ClaudeClient): CallClaude {
 let defaultCallClaude: CallClaude | undefined;
 
 export const callClaude: CallClaude = async (system, prompt) => {
+  // E2E runs only (TAILORFIT_FAKE_CLAUDE=1, never on Vercel): no API call.
+  if (shouldUseFakeClaude(process.env)) return fakeCallClaude(system, prompt);
   if (!defaultCallClaude) {
     const apiKey = process.env.ANTHROPIC_API_KEY;
     if (!apiKey) {

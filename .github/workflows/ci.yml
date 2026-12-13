@@ -31,6 +31,16 @@ jobs:
   e2e:
     name: E2E (Playwright)
     runs-on: ubuntu-latest
+    timeout-minutes: 20
+    # The app runs on the runner against the Neon `e2e` branch (never
+    # production or preview data). Needs repo secrets E2E_DATABASE_URL,
+    # E2E_DATABASE_URL_UNPOOLED and E2E_NEON_AUTH_BASE_URL (from
+    # `neon env pull --branch e2e`). No ANTHROPIC_API_KEY: playwright.config.ts
+    # sets TAILORFIT_FAKE_CLAUDE=1, so E2E never calls Claude.
+    env:
+      DATABASE_URL: ${{ secrets.E2E_DATABASE_URL }}
+      DATABASE_URL_UNPOOLED: ${{ secrets.E2E_DATABASE_URL_UNPOOLED }}
+      NEON_AUTH_BASE_URL: ${{ secrets.E2E_NEON_AUTH_BASE_URL }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -38,9 +48,14 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
+      # A throwaway cookie secret per run; masked so it never shows in logs.
+      - shell: bash
+        run: |
+          secret=$(openssl rand -base64 32)
+          echo "::add-mask::$secret"
+          echo "NEON_AUTH_COOKIE_SECRET=$secret" >> "$GITHUB_ENV"
       - run: npx playwright install --with-deps chromium
-      # No ANTHROPIC_API_KEY: the E2E test never calls Claude.
-      - run: npm run build
+      # playwright.config.ts migrates the e2e branch, builds, and starts the app.
       - run: npm run test:e2e
       - name: Upload Playwright report on failure
         if: failure()
