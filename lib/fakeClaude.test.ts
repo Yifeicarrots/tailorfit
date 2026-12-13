@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { fakeCallClaude } from "@/lib/fakeClaude";
+import { fakeCallClaude, shouldUseFakeClaude } from "@/lib/fakeClaude";
 import { sampleLibrary } from "@/lib/library/sampleLibrary";
 import { buildSelectionPrompt, SELECTOR_SYSTEM_PROMPT } from "@/lib/pipeline/prompts";
 import { rewriteResume } from "@/lib/pipeline/resumeRewriter";
@@ -50,5 +50,18 @@ describe("fakeCallClaude — other prompts", () => {
     await expect(fakeCallClaude("Some new prompt", "<experiences>\n[]\n</experiences>")).rejects.toThrow(
       "Unexpected prompt for the fake Claude",
     );
+  });
+});
+
+describe("shouldUseFakeClaude", () => {
+  it("is on only when TAILORFIT_FAKE_CLAUDE is exactly 1", () => {
+    expect(shouldUseFakeClaude({ TAILORFIT_FAKE_CLAUDE: "1" })).toBe(true);
+    expect(shouldUseFakeClaude({})).toBe(false);
+    expect(shouldUseFakeClaude({ TAILORFIT_FAKE_CLAUDE: "true" })).toBe(false);
+    expect(shouldUseFakeClaude({ TAILORFIT_FAKE_CLAUDE: "0" })).toBe(false);
+  });
+
+  it("is always off on Vercel, even if the variable is set there by mistake", () => {
+    expect(shouldUseFakeClaude({ TAILORFIT_FAKE_CLAUDE: "1", VERCEL: "1" })).toBe(false);
   });
 });
