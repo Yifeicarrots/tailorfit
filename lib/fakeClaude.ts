@@ -34,3 +34,9 @@ export const fakeCallClaude: CallClaude = async (system, prompt) => {
   }
   throw new Error("Unexpected prompt for the fake Claude");
 };
+
+// E2E runs set TAILORFIT_FAKE_CLAUDE=1. Vercel sets VERCEL on every build
+// and deployment, so a deployed app always uses the real Claude.
+export function shouldUseFakeClaude(env: Record<string, string | undefined>): boolean {
+  return env.TAILORFIT_FAKE_CLAUDE === "1" && !env.VERCEL;
+}
