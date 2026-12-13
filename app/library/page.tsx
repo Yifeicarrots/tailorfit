@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { LibraryScreen } from "./LibraryScreen";
+import { Suspense } from "react";
+import { LibraryLoader } from "./LibraryLoader";
 
 export default function LibraryPage() {
   return (
@@ -17,7 +18,9 @@ export default function LibraryPage() {
           for each job.
         </p>
       </header>
-      <LibraryScreen />
+      <Suspense fallback={<p className="text-zinc-500">Loading…</p>}>
+        <LibraryLoader />
+      </Suspense>
     </main>
   );
 }
