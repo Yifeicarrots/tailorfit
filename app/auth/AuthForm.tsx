@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
+import { isAuthError } from "@neon/auth/next";
 import { authClient } from "@/lib/auth/client";
 
 const inputClass =
@@ -33,8 +34,14 @@ export function AuthForm({ mode }: { mode: "sign-in" | "sign-up" }) {
       }
       router.push("/library");
       router.refresh();
-    } catch {
-      setError("Couldn't reach the sign-in service. Please try again.");
+    } catch (thrown) {
+      // The client throws, rather than returning { error }, for some
+      // rejections such as a wrong password.
+      setError(
+        isAuthError(thrown) && thrown.message
+          ? thrown.message
+          : "Couldn't reach the sign-in service. Please try again.",
+      );
     } finally {
       setPending(false);
     }
