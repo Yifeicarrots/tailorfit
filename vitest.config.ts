@@ -14,11 +14,13 @@ export default defineConfig({
       include: ["lib/**/*.ts"],
       exclude: ["lib/**/*.test.ts"],
       reporter: ["text-summary", "text", "json-summary"],
+      // Just under current coverage (lines 98.62, branches 95.75,
+      // functions 100, statements 98.79) so a real drop fails CI.
       thresholds: {
-        lines: 70,
-        functions: 70,
-        branches: 70,
-        statements: 70,
+        lines: 98,
+        functions: 99,
+        branches: 95,
+        statements: 98,
       },
     },
   },
