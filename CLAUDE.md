@@ -18,7 +18,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - **Next.js 16.4 / React 19.3, App Router** (`app/`, no `src/`). APIs differ from older Next.js — read `node_modules/next/dist/docs/` first.
 - **`cacheComponents: true`**: fetching is dynamic by default, caching is opt-in via `"use cache"`, uncached dynamic data must sit under `<Suspense>`. **`partialPrefetching: true`** is also on.
 - **Tailwind CSS v4** via a Turbopack loader rule (no `postcss.config`/`tailwind.config`); tokens in `app/globals.css` under `@theme inline`. Utility classes only — no CSS modules or component library.
-- **Storage**: the browser's `localStorage`, behind a single module in `lib/storage/`. Data lives on one device and browser only. Sign-in is a demo with no real authentication.
+- **Storage**: the browser's `localStorage`, behind a single module in `lib/storage/`. Data lives on one device and browser only (until #12 moves it to Postgres).
+- **Auth**: Neon Auth (Managed Better Auth) via `@neon/auth`, email and password. Server instance and Claude guard in `lib/auth/server.ts`, browser client in `lib/auth/client.ts`, handler at `app/api/auth/[...path]`. Env: `NEON_AUTH_BASE_URL`, `NEON_AUTH_COOKIE_SECRET` (needed for `npm run build` too). Don't add Better Auth plugins or call `betterAuth()`; Neon hosts the auth server.
 - **Claude**: `@anthropic-ai/sdk`, model `claude-sonnet-5-5` defined once as `CLAUDE_MODEL` in `lib/config.ts` — never hardcode it elsewhere.
 - **Zod** validates every Claude JSON response.
 - **Local only.** The app runs on `localhost` and must not be deployed publicly: there is no real authentication, so a public deployment would let anyone spend the Anthropic API key.
@@ -27,6 +28,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ## Architecture
 
 - **Server Actions** run the pipeline. Selection and rewriting are **two separate actions** so the user can adjust the selection in between.
+- **Every Server Action that calls Claude** wraps its body in `guardClaudeAction(claudeGuard, …)` (`lib/auth/`): it checks the session, then the per-user hourly limit, before any input is parsed or Claude is called. `proxy.ts` only redirects pages; it is not the security check.
 - **Storage** goes through `lib/storage/` only. Nothing else touches `localStorage` directly. Server Actions can't read browser storage, so client components load data from `lib/storage/` and pass it to the actions as arguments.
 - **Pipeline code** lives in framework-free modules under `lib/pipeline/` (`experienceSelector.ts`, `resumeRewriter.ts`, `validate.ts`, `prompts.ts`). Prompts stay in `prompts.ts`, not inline.
 - **Claude access**: `lib/claude.ts` is the only module that uses the SDK. It exports `callClaude(system, prompt)` and the testable factory `createCallClaude(client)`.
