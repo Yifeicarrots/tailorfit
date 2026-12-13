@@ -19,6 +19,7 @@ import {
   saveJobDescription,
   saveSelection,
 } from "@/lib/storage/storage";
+import { MAX_JOB_DESCRIPTION_CHARS } from "@/lib/pipeline/requestLimits";
 import type { Experience, SelectionResult } from "@/lib/types";
 import { useUserStore } from "../RequireSignIn";
 
@@ -115,6 +116,7 @@ export function JobScreen() {
         <textarea
           id="job-description"
           rows={10}
+          maxLength={MAX_JOB_DESCRIPTION_CHARS}
           value={jobDescription}
           onChange={(event) => handleJobDescriptionChange(event.target.value)}
           placeholder="Paste the full job posting here"
