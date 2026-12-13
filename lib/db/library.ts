@@ -67,3 +67,7 @@ export async function saveItem(db: Db, userId: string, item: unknown): Promise<O
   );
   return { ok: true };
 }
+
+export async function deleteItem(db: Db, userId: string, id: string): Promise<void> {
+  await db.query("delete from library_items where user_id = $1 and id = $2", [userId, id]);
+}
