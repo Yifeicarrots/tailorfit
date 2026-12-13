@@ -18,7 +18,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - **Next.js 16.4 / React 19.3, App Router** (`app/`, no `src/`). APIs differ from older Next.js — read `node_modules/next/dist/docs/` first.
 - **`cacheComponents: true`**: fetching is dynamic by default, caching is opt-in via `"use cache"`, uncached dynamic data must sit under `<Suspense>`. **`partialPrefetching: true`** is also on.
 - **Tailwind CSS v4** via a Turbopack loader rule (no `postcss.config`/`tailwind.config`); tokens in `app/globals.css` under `@theme inline`. Utility classes only — no CSS modules or component library.
-- **Storage**: the browser's `localStorage`, behind a single module in `lib/storage/`. Data lives on one device and browser only (until #12 moves it to Postgres).
+- **Storage**: the browser's `localStorage`, behind a single module in `lib/storage/`. Keys are scoped to the signed-in user with `userStore(browserStore(), userId)`; client components get that store from `useUserStore()` inside `RequireSignIn`, never from `browserStore()` directly. Data lives on one device and browser only (until #12 moves it to Postgres).
 - **Auth**: Neon Auth (Managed Better Auth) via `@neon/auth`, email and password. Server instance and Claude guard in `lib/auth/server.ts`, browser client in `lib/auth/client.ts`, handler at `app/api/auth/[...path]`. Env: `NEON_AUTH_BASE_URL`, `NEON_AUTH_COOKIE_SECRET` (needed for `npm run build` too). Don't add Better Auth plugins or call `betterAuth()`; Neon hosts the auth server.
 - **Claude**: `@anthropic-ai/sdk`, model `claude-sonnet-5-5` defined once as `CLAUDE_MODEL` in `lib/config.ts` — never hardcode it elsewhere.
 - **Zod** validates every Claude JSON response.
