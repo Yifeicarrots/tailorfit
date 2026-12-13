@@ -22,7 +22,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - **Auth**: Neon Auth (Managed Better Auth) via `@neon/auth`, email and password. Server instance and Claude guard in `lib/auth/server.ts`, browser client in `lib/auth/client.ts`, handler at `app/api/auth/[...path]`. Env: `NEON_AUTH_BASE_URL`, `NEON_AUTH_COOKIE_SECRET` (needed for `npm run build` too). Don't add Better Auth plugins or call `betterAuth()`; Neon hosts the auth server.
 - **Claude**: `@anthropic-ai/sdk`, model `claude-sonnet-5-5` defined once as `CLAUDE_MODEL` in `lib/config.ts` — never hardcode it elsewhere.
 - **Zod** validates every Claude JSON response.
-- **Local only.** The app runs on `localhost` and must not be deployed publicly: there is no real authentication, so a public deployment would let anyone spend the Anthropic API key.
+- **Deployment**: Vercel project `kangroo/tailorfit`, production at https://tailorfit-chi.vercel.app. `.github/workflows/deploy.yml` deploys a preview for each PR (aliased to https://tailorfit-preview.vercel.app) and production on every push to `main`. Vercel builds remotely; `vercel.json` runs `npm run db:migrate` before `next build`. Production uses the Neon `production` branch, previews the `preview` branch. Setup and secrets: `docs/deploy.md`.
+- **Public deploys are safe only because** every Claude call needs a signed-in user and passes the hourly limit (`guardClaudeAction`). Never add a Claude path that skips it. Secrets live in Vercel as Secret-type env vars; never `NEXT_PUBLIC_` anything sensitive. A new Vercel domain must be added to that Neon branch's trusted domains (`neon neon-auth domain add`) or sign-in fails.
 - Pages use generated route types (e.g. `LayoutProps<"/">`) from `.next/types`. Path alias `@/*` → repo root.
 
 ## Architecture

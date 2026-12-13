@@ -77,15 +77,22 @@ Every step is its own commit, named `test(scope): [red] …` → `feat(scope): [
 
 [`docs/retrospective.md`](docs/retrospective.md)
 
+## Live app
+
+**Production: https://tailorfit-chi.vercel.app**. Create an account with any email and password, load the sample library, then tailor it to a job.
+
+Every pull request also gets a preview at https://tailorfit-preview.vercel.app, which uses a separate database. Deployment setup: [`docs/deploy.md`](docs/deploy.md).
+
 ## Running it locally
 
-TailorFit runs on `localhost` only and must not be deployed publicly: there is no real authentication, so a public deployment would let anyone spend the API key.
-
 ```bash
-npm install                 # npm ci currently fails: package-lock.json is out of sync
-cp .env.example .env.local  # then add your ANTHROPIC_API_KEY
-npm run dev                 # http://localhost:3000
-npm test                    # unit tests (no network, no API key)
+npm install
+neon link && neon env pull                   # database and Neon Auth URLs into .env.local
+echo "NEON_AUTH_COOKIE_SECRET=$(openssl rand -base64 32)" >> .env.local
+echo "ANTHROPIC_API_KEY=<your key>" >> .env.local
+npm run db:migrate                           # apply db/migrations
+npm run dev                                  # http://localhost:3000
+npm test                                     # unit tests (no network, no API key)
 ```
 
-Pages: `/` (demo sign-in), `/library` (experience library), `/review` (bullet comparison, on fictional sample data until the rewriter's Server Action is connected).
+Pages: `/` (home and sign-in links), `/auth/sign-in` and `/auth/sign-up`, `/library` (experience library), `/job` (job description and selection), `/review` (bullet comparison).
