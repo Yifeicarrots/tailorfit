@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { fakeCallClaude } from "@/lib/fakeClaude";
 import { sampleLibrary } from "@/lib/library/sampleLibrary";
 import { buildSelectionPrompt, SELECTOR_SYSTEM_PROMPT } from "@/lib/pipeline/prompts";
+import { rewriteResume } from "@/lib/pipeline/resumeRewriter";
 import { selectionResultSchema } from "@/lib/types";
 
 const jobDescription = "Data analyst intern at Lakeshore Transit.";
@@ -27,5 +28,27 @@ describe("fakeCallClaude — selector", () => {
       buildSelectionPrompt([], jobDescription),
     );
     expect(JSON.parse(text)).toEqual({ selected: [] });
+  });
+});
+
+describe("fakeCallClaude — rewriter", () => {
+  it("keeps every bullet unchanged, so the real rewriter accepts it with nothing flagged", async () => {
+    const experiences = sampleLibrary.slice(0, 2);
+    const outcome = await rewriteResume({ experiences, jobDescription }, fakeCallClaude);
+    if (!outcome.ok) throw new Error(outcome.error);
+    expect(outcome.result.items.map((item) => item.id)).toEqual(experiences.map((e) => e.id));
+    for (const [i, item] of outcome.result.items.entries()) {
+      expect(item.bullets.map((b) => [b.id, b.rewritten, b.flagged])).toEqual(
+        experiences[i].bullets.map((b) => [b.id, b.text, false]),
+      );
+    }
+  });
+});
+
+describe("fakeCallClaude — other prompts", () => {
+  it("throws for a system prompt it doesn't know", async () => {
+    await expect(fakeCallClaude("Some new prompt", "<experiences>\n[]\n</experiences>")).rejects.toThrow(
+      "Unexpected prompt for the fake Claude",
+    );
   });
 });
