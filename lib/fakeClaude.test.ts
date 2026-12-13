@@ -31,6 +31,14 @@ describe("fakeCallClaude — selector", () => {
   });
 });
 
+describe("fakeCallClaude — prompt without an <experiences> block", () => {
+  it("treats it as an empty library", async () => {
+    expect(JSON.parse(await fakeCallClaude(SELECTOR_SYSTEM_PROMPT, "no items here"))).toEqual({
+      selected: [],
+    });
+  });
+});
+
 describe("fakeCallClaude — rewriter", () => {
   it("keeps every bullet unchanged, so the real rewriter accepts it with nothing flagged", async () => {
     const experiences = sampleLibrary.slice(0, 2);
