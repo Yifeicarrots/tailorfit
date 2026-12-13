@@ -38,6 +38,7 @@ export async function listLibrary(db: Db, userId: string): Promise<ExperienceLib
   );
 }
 
+// Adds the item, or replaces the user's item with the same ID in place.
 // `item` comes from a Server Action, so it is untrusted until parsed.
 export async function saveItem(db: Db, userId: string, item: unknown): Promise<Outcome> {
   const parsed = experienceSchema.safeParse(item);
@@ -48,7 +49,11 @@ export async function saveItem(db: Db, userId: string, item: unknown): Promise<O
        (user_id, id, position, type, title, organization, start_date, end_date, bullets)
      values ($1, $2,
        (select coalesce(max(position) + 1, 0) from library_items where user_id = $1),
-       $3, $4, $5, $6, $7, $8)`,
+       $3, $4, $5, $6, $7, $8)
+     on conflict (user_id, id) do update set
+       type = excluded.type, title = excluded.title,
+       organization = excluded.organization, start_date = excluded.start_date,
+       end_date = excluded.end_date, bullets = excluded.bullets`,
     [
       userId,
       value.id,
