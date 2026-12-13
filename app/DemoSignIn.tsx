@@ -67,8 +67,14 @@ export function DemoSignIn() {
             ? "Your library is empty."
             : `Your library has ${libraryCount} saved ${libraryCount === 1 ? "item" : "items"}.`}
         </p>
-        <div className="flex gap-2">
-          <Link href="/library" className={buttonClass}>
+        <div className="flex flex-wrap gap-2">
+          <Link href="/job" className={buttonClass}>
+            Tailor for a job
+          </Link>
+          <Link
+            href="/library"
+            className="rounded-md border border-zinc-300 px-4 py-2 text-sm font-medium hover:bg-zinc-100 dark:border-zinc-700 dark:hover:bg-zinc-800"
+          >
             Manage your library
           </Link>
           <button
