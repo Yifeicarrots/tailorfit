@@ -18,5 +18,13 @@ export async function selectFromRequest(
   if (library.length === 0) {
     return { ok: false, error: "Add at least one item to your library first" };
   }
-  return selectExperiences({ library, jobDescription: parsed.data }, callClaude);
+  try {
+    return await selectExperiences({ library, jobDescription: parsed.data }, callClaude);
+  } catch (error) {
+    // callClaude's errors never include prompt or response content.
+    return {
+      ok: false,
+      error: error instanceof Error ? error.message : "The selection failed",
+    };
+  }
 }
