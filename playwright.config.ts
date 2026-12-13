@@ -24,6 +24,8 @@ const env = { ...e2eEnv(), ...process.env, TAILORFIT_FAKE_CLAUDE: "1" } as Recor
 
 export default defineConfig({
   testDir: "e2e",
+  // A stray test.only fails CI instead of silently skipping the rest.
+  forbidOnly: CI,
   timeout: 60_000,
   retries: CI ? 1 : 0,
   reporter: CI ? [["github"], ["html", { open: "never" }]] : "list",
