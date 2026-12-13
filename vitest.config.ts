@@ -6,7 +6,7 @@ export default defineConfig({
     alias: { "@": fileURLToPath(new URL("./", import.meta.url)) },
   },
   test: {
-    exclude: [...configDefaults.exclude, "evals/**"],
+    exclude: [...configDefaults.exclude, "evals/**", "e2e/**"],
     setupFiles: ["./vitest.setup.ts"],
   },
 });

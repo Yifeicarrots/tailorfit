@@ -1,0 +1,41 @@
+import { existsSync, readFileSync } from "node:fs";
+import { defineConfig, devices } from "@playwright/test";
+
+const PORT = 3100;
+const CI = Boolean(process.env.CI);
+
+// Locally, the app under test uses the Neon `e2e` branch from
+// .env.e2e.local, never the production data in .env.local. Variables
+// already in the environment win, so CI sets the same names from secrets.
+function e2eEnv(): Record<string, string> {
+  const file = ".env.e2e.local";
+  if (!existsSync(file)) return {};
+  return Object.fromEntries(
+    readFileSync(file, "utf8")
+      .split("\n")
+      .map((line) => line.match(/^([A-Z0-9_]+)=(.*)$/))
+      .filter((match) => match !== null)
+      .map(([, key, value]) => [key, value.replace(/^"|"$/g, "")]),
+  );
+}
+
+const env = { ...e2eEnv(), ...process.env } as Record<string, string>;
+
+export default defineConfig({
+  testDir: "e2e",
+  timeout: 60_000,
+  retries: CI ? 1 : 0,
+  reporter: CI ? [["github"], ["html", { open: "never" }]] : "list",
+  use: {
+    baseURL: `http://localhost:${PORT}`,
+    trace: "retain-on-failure",
+  },
+  projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
+  webServer: {
+    command: `npm run db:migrate && npm run build && npm run start -- --port ${PORT}`,
+    url: `http://localhost:${PORT}`,
+    reuseExistingServer: !CI,
+    timeout: 240_000,
+    env,
+  },
+});
