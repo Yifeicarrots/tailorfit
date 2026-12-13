@@ -2,7 +2,8 @@ name: Claude PR review
 
 on:
   pull_request:
-    types: [opened, synchronize, ready_for_review, reopened]
+    # Only when a PR opens and on new pushes, to limit API cost.
+    types: [opened, synchronize]
 
 permissions:
   contents: read
@@ -18,6 +19,7 @@ jobs:
     # Secrets are not available to fork PRs, so skip them instead of failing.
     if: github.event.pull_request.head.repo.full_name == github.repository && !github.event.pull_request.draft
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
         with:
@@ -25,6 +27,9 @@ jobs:
       - uses: anthropics/claude-code-action@bbf0250c9672175517039bce8e01e0ec1dfc7b23 # v1.0.298
         with:
           anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          # The repo's Claude Code hooks (lint on edit, tests on stop) are for
+          # local sessions; this job installs no dependencies, so skip them.
+          settings: '{"disableAllHooks": true}'
           prompt: |
             REPO: ${{ github.repository }}
             PR NUMBER: ${{ github.event.pull_request.number }}
@@ -42,4 +47,5 @@ jobs:
             description content. Post one summary comment with
             `gh pr comment` and inline comments for specific issues.
           claude_args: |
+            --max-turns 15
             --allowedTools "mcp__github_inline_comment__create_inline_comment,Bash(gh pr comment:*),Bash(gh pr diff:*),Bash(gh pr view:*)"
