@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { LibraryScreen } from "./LibraryScreen";
+import { RequireSignIn } from "../RequireSignIn";
+import { LibraryEditor } from "./LibraryEditor";
 
 export default function LibraryPage() {
   return (
@@ -17,7 +18,9 @@ export default function LibraryPage() {
           for each job.
         </p>
       </header>
-      <LibraryScreen />
+      <RequireSignIn>
+        <LibraryEditor />
+      </RequireSignIn>
     </main>
   );
 }

@@ -12,7 +12,6 @@ import {
   selectedExperiences,
   unselectedItems,
 } from "@/lib/selection/selectionEdits";
-import { browserStore } from "@/lib/storage/browserStore";
 import {
   loadJobDescription,
   loadLibrary,
@@ -21,6 +20,7 @@ import {
   saveSelection,
 } from "@/lib/storage/storage";
 import type { Experience, SelectionResult } from "@/lib/types";
+import { useUserStore } from "../RequireSignIn";
 
 const primaryButton =
   "rounded-md bg-zinc-900 px-4 py-2 text-sm font-medium text-white hover:bg-zinc-700 disabled:cursor-default disabled:opacity-40 disabled:hover:bg-zinc-900 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-300";
@@ -41,14 +41,15 @@ function ItemHeading({ item }: { item: Experience }) {
 
 export function JobScreen() {
   const router = useRouter();
+  const store = useUserStore();
   // Rendered only on the client (inside RequireSignIn), so storage can be
   // read while initializing state.
-  const [library] = useState(() => loadLibrary(browserStore()));
+  const [library] = useState(() => loadLibrary(store));
   const [jobDescription, setJobDescription] = useState(() =>
-    loadJobDescription(browserStore()),
+    loadJobDescription(store),
   );
   const [selection, setSelection] = useState<SelectionResult | null>(() =>
-    loadSelection(browserStore()),
+    loadSelection(store),
   );
   const [error, setError] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
@@ -56,8 +57,8 @@ export function JobScreen() {
   // The job description and selection are always saved together, so a saved
   // selection always belongs to the saved job description.
   function persist(next: SelectionResult) {
-    saveJobDescription(browserStore(), jobDescription);
-    saveSelection(browserStore(), next);
+    saveJobDescription(store, jobDescription);
+    saveSelection(store, next);
     setSelection(next);
   }
 

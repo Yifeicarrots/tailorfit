@@ -1,16 +1,45 @@
 "use client";
 
-import { useSyncExternalStore, type ReactNode } from "react";
+import Link from "next/link";
+import { createContext, use, useMemo, type ReactNode } from "react";
+import { authClient } from "@/lib/auth/client";
+import { browserStore } from "@/lib/storage/browserStore";
+import type { KeyValueStore } from "@/lib/storage/storage";
+import { userStore } from "@/lib/storage/userStore";
+
+const UserStoreContext = createContext<KeyValueStore | null>(null);
+
+// Browser storage for the signed-in user. Only usable inside RequireSignIn.
+export function useUserStore(): KeyValueStore {
+  const store = use(UserStoreContext);
+  if (!store) throw new Error("useUserStore must be used inside RequireSignIn");
+  return store;
+}
 
 // proxy.ts sends signed-out visitors to sign-in before this renders. The
-// children read browser storage while initializing, so they render on the
-// client only.
-const noop = () => () => {};
-const onClient = () => true;
-const onServer = () => false;
-
+// session is read again here to key browser storage by user ID, so accounts
+// sharing a browser don't share data. Children read storage while
+// initializing, so they render on the client only, after the session loads.
 export function RequireSignIn({ children }: { children: ReactNode }) {
-  const mounted = useSyncExternalStore(noop, onClient, onServer);
-  if (!mounted) return <p className="text-zinc-500">Loading…</p>;
-  return children;
+  const { data: session, isPending } = authClient.useSession();
+  const userId = session?.user.id;
+  const store = useMemo(
+    () => (userId ? userStore(browserStore(), userId) : null),
+    [userId],
+  );
+
+  if (isPending) return <p className="text-zinc-500">Loading…</p>;
+
+  if (!store) {
+    return (
+      <p className="text-zinc-600 dark:text-zinc-400">
+        Please sign in first.{" "}
+        <Link href="/auth/sign-in" className="font-medium underline">
+          Go to sign-in
+        </Link>
+      </p>
+    );
+  }
+
+  return <UserStoreContext value={store}>{children}</UserStoreContext>;
 }
