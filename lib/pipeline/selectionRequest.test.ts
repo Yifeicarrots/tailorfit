@@ -47,3 +47,15 @@ describe("selectFromRequest", () => {
     expect(callClaude).not.toHaveBeenCalled();
   });
 });
+
+describe("selectFromRequest — Claude errors", () => {
+  it("returns a thrown Claude error as an outcome instead of throwing", async () => {
+    const callClaude = vi.fn<CallClaude>(async () => {
+      throw new Error("Claude response was cut off at max_tokens");
+    });
+    expect(await selectFromRequest(jobDescription, library, callClaude)).toEqual({
+      ok: false,
+      error: "Claude response was cut off at max_tokens",
+    });
+  });
+});
