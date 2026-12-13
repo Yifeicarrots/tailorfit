@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { deleteItem, listLibrary, saveItem } from "@/lib/db/library";
+import { deleteItem, fillWithSample, listLibrary, saveItem } from "@/lib/db/library";
+import { sampleLibrary } from "@/lib/library/sampleLibrary";
 import { loadMigrations } from "@/lib/db/migrationFiles";
 import { migratedTestDb } from "@/lib/db/testDb";
 import type { Experience } from "@/lib/types";
@@ -106,5 +107,28 @@ describe("deleteItem", () => {
     await saveItem(db, "user-a", item("x"));
     await deleteItem(db, "user-b", "x");
     expect(await listLibrary(db, "user-a")).toEqual([item("x")]);
+  });
+});
+
+describe("fillWithSample", () => {
+  it("fills an empty library with the sample items, in order", async () => {
+    const db = await migratedTestDb();
+    await fillWithSample(db, "user-a");
+    expect(await listLibrary(db, "user-a")).toEqual(sampleLibrary);
+  });
+
+  it("leaves a library that has items unchanged", async () => {
+    const db = await migratedTestDb();
+    await saveItem(db, "user-a", item("x"));
+    await fillWithSample(db, "user-a");
+    expect(await listLibrary(db, "user-a")).toEqual([item("x")]);
+  });
+
+  it("gives each user their own copy of the sample", async () => {
+    const db = await migratedTestDb();
+    await fillWithSample(db, "user-a");
+    await fillWithSample(db, "user-b");
+    await deleteItem(db, "user-a", sampleLibrary[0].id);
+    expect(await listLibrary(db, "user-b")).toEqual(sampleLibrary);
   });
 });
