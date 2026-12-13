@@ -39,7 +39,11 @@ jobs:
       - run: npm install -g vercel@${{ env.VERCEL_CLI_VERSION }}
       - id: deploy
         # Non-interactive output is JSON; take the deployment URL from it.
-        run: echo "url=$(vercel deploy --yes --json | jq -er .deployment.url)" >> "$GITHUB_OUTPUT"
+        # Assign first: inside echo "$(...)" a failed deploy would go unnoticed.
+        shell: bash
+        run: |
+          url=$(vercel deploy --yes --json | jq -er .deployment.url)
+          echo "url=$url" >> "$GITHUB_OUTPUT"
       - run: vercel alias set "${{ steps.deploy.outputs.url }}" "$PREVIEW_ALIAS"
       - name: Comment the preview URL on the PR
         uses: actions/github-script@v7
