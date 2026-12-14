@@ -4,6 +4,24 @@ Sprint 2: Project 3 work (#12–#23). Format: [`TEMPLATE.md`](TEMPLATE.md). Newe
 
 <!-- Add new entries below this line. -->
 
+### 2026-12-14 · Yang Zhang
+
+**Done since last standup**
+
+- #16 fake Claude merged through #27 (#30 folded in). Set the 3 `E2E_*` repo secrets; #27's E2E job now passes
+- Merged after review: #24, #26, #29, #28, #31, #32. Set `VERCEL_TOKEN` / `VERCEL_ORG_ID` / `VERCEL_PROJECT_ID`; the token is tested against the `tailorfit` project
+- Trusted https://tailorfit-beryl.vercel.app in Neon Auth (production branch) so sign-up works there
+- Recorded video Part 2 and joined it after Yanni's Part 1 (9:54 total); made the showcase thumbnail (#23)
+
+**Today**
+
+- Upload the video and share the link for the blog and showcase form (#23); close finished issues with evidence (#14, #22)
+
+**Blocked / need from partner**
+
+- @Yanni: `ANTHROPIC_API_KEY` on Vercel production. Claude buttons fail on tailorfit-chi, the URL in the blog. Or we agree on tailorfit-beryl as the official URL
+- @Yanni: finish the dev.to post (title, draft note, [IMAGE], video link)
+
 ### 2026-12-13 · Yang Zhang
 
 **Done since last standup** (first standup of Sprint 2)
