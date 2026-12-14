@@ -107,13 +107,16 @@ Every pull request also gets a preview at https://tailorfit-preview.vercel.app, 
 
 ## Project 3: process and write-ups
 
+- **Demo video** (9:54, app and Claude Code workflow): https://youtu.be/OL-RVeauECM
+- **Blog post** (Yang and Yanni, dev.to): https://dev.to/yifeicarrots/tailor-fit-3djd
+- **Slides**: https://docs.google.com/presentation/d/1d5OvRI2NDjCCCXgcJp2mueCzxiaMTUI5IQeQzGYZ8Vk/edit?usp=sharing
 - **Tests and CI**: 235 unit and integration tests and 6 Playwright E2E tests. Coverage on `lib/` (Dec 13): 100% lines, 96.56% branches, 100% functions, 100% statements; CI fails below the thresholds in `vitest.config.ts`. Workflows: [`.github/workflows/`](.github/workflows/)
 - **Definition of Done** (with security criteria): [`CLAUDE.md`](CLAUDE.md#definition-of-done)
 - **Auto-memory**: what Claude Code saved and how it was used: [`docs/auto-memory.md`](docs/auto-memory.md)
 - **Sprints**: [Sprint 1](docs/sprints/sprint-1.md) and [Sprint 2](docs/sprints/sprint-2.md), each with planning and a retrospective
 - **Async standups**: [Sprint 1](docs/standups/sprint-1.md) and [Sprint 2](docs/standups/sprint-2.md)
 - **Individual reflections**: [Yang](docs/reflections/yang.md) and [Yanni](docs/reflections/yanni.md)
-- **Blog post draft**: [`docs/blog/draft.md`](docs/blog/draft.md) (outline: [`docs/blog/outline.md`](docs/blog/outline.md))
+- **Blog post source draft**: [`docs/blog/draft.md`](docs/blog/draft.md) (outline: [`docs/blog/outline.md`](docs/blog/outline.md))
 
 ## Running it locally
 
