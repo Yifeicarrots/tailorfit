@@ -1,5 +1,7 @@
 <!-- Title: Conventional Commit style with the issue, e.g. "feat(review): rewrite the saved selection (#7)". One branch and PR per issue, named after it (e.g. 7-review). -->
 
+<!-- "Closes #N" only if this PR finishes the issue; otherwise "Part of #N", so the issue stays open. -->
+
 Closes #
 
 ## What changed
@@ -36,7 +38,7 @@ Closes #
 - [ ] **Architecture:** does it follow CLAUDE.md (`lib/` vs `app/`, dependency injection, shared Zod contracts)?
 - [ ] **Risk:** security (OWASP section in CLAUDE.md), data, deploy and merge risks
 - [ ] The automated `claude[bot]` review, including inline comments, was read and each point fixed or answered
-- [ ] The partner's OK was given before merging (merge commit, never squash)
+- [ ] The user's OK was given before merging (merge commit, never squash)
 
 ## AI disclosure
 
