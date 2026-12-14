@@ -18,19 +18,19 @@ From `gh issue view 5` (stories 2, 3, 4; depends on #1, which is closed):
 
 ## State of the code it builds on
 
-| File | What it gives #5 |
-| --- | --- |
-| `lib/types.ts` | `selectionResultSchema` / `SelectionResult` = `{ selected: { id, reason }[] }`, and `reason` must be non-empty. **Shared contract; not changing it.** |
-| `app/actions/selectExperiences.ts` | `selectExperiencesAction(library, jobDescription)` → `SelectionOutcome` (`{ ok: true, result } \| { ok: false, error }`). Validates its arguments at runtime. Done in #3. |
-| `lib/pipeline/experienceSelector.ts` | The selector retries once and returns an error on a bad response or unknown ID. Every ID it returns exists in the library it was given. |
-| `app/review/actions.ts` + `lib/pipeline/rewriteRequest.ts` | `rewriteAction({ experiences, jobDescription })` → `RewriteOutcome`. It needs at least 1 experience and a non-empty job description. Done in #6 (closed). |
-| `app/review/page.tsx` | Still renders `sampleRewrite` fixtures. Connecting it to `rewriteAction` is #7's only open checkbox. |
-| `app/review/BulletComparison.tsx` | Client component taking `result: RewriteResult` and `experiences: Experience[]`. `initReview` **throws** if the result names an item that isn't in `experiences`. |
-| `lib/storage/storage.ts` | `KeyValueStore`, the private `readJson` (falls back on missing, corrupt, or invalid data), `loadLibrary`, `loadUserName`. Keys are prefixed `tailorfit:`. No job description or selection keys yet. |
-| `lib/storage/storage.test.ts` | The `fakeStore()` pattern and fictional fixtures. |
-| `app/DemoSignIn.tsx`, `app/library/LibraryScreen.tsx` | The signed-in gate pattern: `useSyncExternalStore`, `undefined` = loading, `null` = signed out → "Please sign in first" plus a link. The home screen's signed-in view is where the new link goes. |
-| `lib/library/libraryEdits.ts` | The model for pure list-editing functions in `lib/`, built with TDD. |
-| `node_modules/next/dist/docs/01-app/01-getting-started/07-mutating-data.md` | Server Actions are called from client components by importing them from a `"use server"` file, inside event handlers, using `useTransition` for the pending state. |
+| File                                                                        | What it gives #5                                                                                                                                                                                    |
+| --------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `lib/types.ts`                                                              | `selectionResultSchema` / `SelectionResult` = `{ selected: { id, reason }[] }`, and `reason` must be non-empty. **Shared contract; not changing it.**                                               |
+| `app/actions/selectExperiences.ts`                                          | `selectExperiencesAction(library, jobDescription)` → `SelectionOutcome` (`{ ok: true, result } \| { ok: false, error }`). Validates its arguments at runtime. Done in #3.                           |
+| `lib/pipeline/experienceSelector.ts`                                        | The selector retries once and returns an error on a bad response or unknown ID. Every ID it returns exists in the library it was given.                                                             |
+| `app/review/actions.ts` + `lib/pipeline/rewriteRequest.ts`                  | `rewriteAction({ experiences, jobDescription })` → `RewriteOutcome`. It needs at least 1 experience and a non-empty job description. Done in #6 (closed).                                           |
+| `app/review/page.tsx`                                                       | Still renders `sampleRewrite` fixtures. Connecting it to `rewriteAction` is #7's only open checkbox.                                                                                                |
+| `app/review/BulletComparison.tsx`                                           | Client component taking `result: RewriteResult` and `experiences: Experience[]`. `initReview` **throws** if the result names an item that isn't in `experiences`.                                   |
+| `lib/storage/storage.ts`                                                    | `KeyValueStore`, the private `readJson` (falls back on missing, corrupt, or invalid data), `loadLibrary`, `loadUserName`. Keys are prefixed `tailorfit:`. No job description or selection keys yet. |
+| `lib/storage/storage.test.ts`                                               | The `fakeStore()` pattern and fictional fixtures.                                                                                                                                                   |
+| `app/DemoSignIn.tsx`, `app/library/LibraryScreen.tsx`                       | The signed-in gate pattern: `useSyncExternalStore`, `undefined` = loading, `null` = signed out → "Please sign in first" plus a link. The home screen's signed-in view is where the new link goes.   |
+| `lib/library/libraryEdits.ts`                                               | The model for pure list-editing functions in `lib/`, built with TDD.                                                                                                                                |
+| `node_modules/next/dist/docs/01-app/01-getting-started/07-mutating-data.md` | Server Actions are called from client components by importing them from a `"use server"` file, inside event handlers, using `useTransition` for the pending state.                                  |
 
 ## What's on main from my teammate
 

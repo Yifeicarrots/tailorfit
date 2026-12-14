@@ -23,7 +23,11 @@ try {
     },
     await loadMigrations(),
   );
-  console.log(applied.length > 0 ? `Applied: ${applied.join(", ")}` : "Database is up to date");
+  console.log(
+    applied.length > 0
+      ? `Applied: ${applied.join(", ")}`
+      : "Database is up to date",
+  );
 } finally {
   await client.end();
 }

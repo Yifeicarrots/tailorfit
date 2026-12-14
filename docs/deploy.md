@@ -1,11 +1,11 @@
 # Deploying TailorFit
 
-| | Production | Preview |
-|---|---|---|
-| URL | https://tailorfit-chi.vercel.app | https://tailorfit-preview.vercel.app (latest PR) |
-| Deployed by | push to `main` | every PR (opened, updated, reopened) |
-| Neon branch | `production` | `preview` (a copy of `production`, no expiry) |
-| Vercel env | Production | Preview |
+|             | Production                       | Preview                                          |
+| ----------- | -------------------------------- | ------------------------------------------------ |
+| URL         | https://tailorfit-chi.vercel.app | https://tailorfit-preview.vercel.app (latest PR) |
+| Deployed by | push to `main`                   | every PR (opened, updated, reopened)             |
+| Neon branch | `production`                     | `preview` (a copy of `production`, no expiry)    |
+| Vercel env  | Production                       | Preview                                          |
 
 ## How a deploy works
 
@@ -23,12 +23,12 @@ Neon Auth only accepts sign-ins from trusted domains, and Vercel's per-deploy pr
 
 ## Environment variables (Vercel, Secret type)
 
-| Name | Production | Preview |
-|---|---|---|
-| `DATABASE_URL`, `DATABASE_URL_UNPOOLED` | Neon `production` | Neon `preview` |
-| `NEON_AUTH_BASE_URL` | Neon `production` Auth URL | Neon `preview` Auth URL |
-| `NEON_AUTH_COOKIE_SECRET` | its own random value | its own random value |
-| `ANTHROPIC_API_KEY` | set by a person | set by a person |
+| Name                                    | Production                 | Preview                 |
+| --------------------------------------- | -------------------------- | ----------------------- |
+| `DATABASE_URL`, `DATABASE_URL_UNPOOLED` | Neon `production`          | Neon `preview`          |
+| `NEON_AUTH_BASE_URL`                    | Neon `production` Auth URL | Neon `preview` Auth URL |
+| `NEON_AUTH_COOKIE_SECRET`               | its own random value       | its own random value    |
+| `ANTHROPIC_API_KEY`                     | set by a person            | set by a person         |
 
 Values come from `neon env pull` (`--branch preview --file .env.preview.local` for previews) and are piped into `vercel env add <name> <env> --sensitive`, so they never appear in a terminal or log. Make a new cookie secret with `openssl rand -base64 32`.
 

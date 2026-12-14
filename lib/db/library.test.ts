@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { deleteItem, fillWithSample, listLibrary, saveItem } from "@/lib/db/library";
+import {
+  deleteItem,
+  fillWithSample,
+  listLibrary,
+  saveItem,
+} from "@/lib/db/library";
 import { sampleLibrary } from "@/lib/library/sampleLibrary";
 import { loadMigrations } from "@/lib/db/migrationFiles";
 import { migratedTestDb } from "@/lib/db/testDb";
@@ -80,7 +85,9 @@ describe("library — access between users (OWASP A01)", () => {
     await saveItem(db, "user-a", item("x"));
     await saveItem(db, "user-b", item("x", { title: "Hijacked" }));
     expect(await listLibrary(db, "user-a")).toEqual([item("x")]);
-    expect(await listLibrary(db, "user-b")).toEqual([item("x", { title: "Hijacked" })]);
+    expect(await listLibrary(db, "user-b")).toEqual([
+      item("x", { title: "Hijacked" }),
+    ]);
   });
 });
 

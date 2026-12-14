@@ -22,6 +22,7 @@ Version 2. See CHANGELOG.md in this folder for what changed from v1 and why.
    - **Framework glue in `app/`** (pages, Server Actions, components): no TDD required. Keep it thin and put any logic worth testing in `lib/` first.
 
    Wait for the user's approval before writing code.
+
 4. **TDD each unit of work in `lib/`:**
    - **Red:** write only the failing test. Run `npm test` and confirm it fails for the expected reason (a missing module counts only for a new file; otherwise the assertion must fail). Commit `test(<scope>): [red] …`.
    - **Green:** write the minimum code to make it pass. Never edit the test. Run `npm test` and confirm it passes. Commit `feat(<scope>): [green] …`.

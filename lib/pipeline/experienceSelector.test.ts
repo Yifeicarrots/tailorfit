@@ -92,7 +92,10 @@ describe("selectExperiences — valid response", () => {
   it("returns an empty selection when nothing fits, without retrying or padding", async () => {
     const callClaude = claudeReturns({ selected: [] });
 
-    const outcome = await selectExperiences({ library, jobDescription }, callClaude);
+    const outcome = await selectExperiences(
+      { library, jobDescription },
+      callClaude,
+    );
 
     expect(callClaude).toHaveBeenCalledTimes(1);
     expect(outcome).toEqual({ ok: true, result: { selected: [] } });
@@ -105,7 +108,10 @@ describe("selectExperiences — invalid response", () => {
   it("retries the whole call once when the response is not JSON, and uses the retry", async () => {
     const callClaude = claudeReturnsInOrder("Sure! Here are my picks.", valid);
 
-    const outcome = await selectExperiences({ library, jobDescription }, callClaude);
+    const outcome = await selectExperiences(
+      { library, jobDescription },
+      callClaude,
+    );
 
     expect(callClaude).toHaveBeenCalledTimes(2);
     expect(callClaude.mock.calls[1]).toEqual(callClaude.mock.calls[0]);
@@ -114,21 +120,33 @@ describe("selectExperiences — invalid response", () => {
 
   it.each([
     ["a pick has no reason", { selected: [{ id: "exp-cafe" }] }],
-    ["a pick has an empty reason", { selected: [{ id: "exp-cafe", reason: "" }] }],
+    [
+      "a pick has an empty reason",
+      { selected: [{ id: "exp-cafe", reason: "" }] },
+    ],
     ["the selected list is missing", { picks: [] }],
   ])("retries the whole call once when %s", async (_case, invalid) => {
     const callClaude = claudeReturnsInOrder(JSON.stringify(invalid), valid);
 
-    const outcome = await selectExperiences({ library, jobDescription }, callClaude);
+    const outcome = await selectExperiences(
+      { library, jobDescription },
+      callClaude,
+    );
 
     expect(callClaude).toHaveBeenCalledTimes(2);
     expect(outcome).toEqual({ ok: true, result: validResponse });
   });
 
   it("returns an error without the response text after two invalid responses", async () => {
-    const callClaude = claudeReturnsInOrder("not json at all", "still not json");
+    const callClaude = claudeReturnsInOrder(
+      "not json at all",
+      "still not json",
+    );
 
-    const outcome = await selectExperiences({ library, jobDescription }, callClaude);
+    const outcome = await selectExperiences(
+      { library, jobDescription },
+      callClaude,
+    );
 
     expect(callClaude).toHaveBeenCalledTimes(2);
     expect(outcome).toEqual({ ok: false, error: expect.any(String) });
@@ -145,7 +163,10 @@ describe("selectExperiences — IDs that aren't in the library", () => {
     });
     const callClaude = claudeReturnsInOrder(unknownId, valid);
 
-    const outcome = await selectExperiences({ library, jobDescription }, callClaude);
+    const outcome = await selectExperiences(
+      { library, jobDescription },
+      callClaude,
+    );
 
     expect(callClaude).toHaveBeenCalledTimes(2);
     expect(outcome).toEqual({ ok: true, result: validResponse });
@@ -160,7 +181,10 @@ describe("selectExperiences — IDs that aren't in the library", () => {
     });
     const callClaude = claudeReturnsInOrder(duplicate, valid);
 
-    const outcome = await selectExperiences({ library, jobDescription }, callClaude);
+    const outcome = await selectExperiences(
+      { library, jobDescription },
+      callClaude,
+    );
 
     expect(callClaude).toHaveBeenCalledTimes(2);
     expect(outcome).toEqual({ ok: true, result: validResponse });
@@ -172,7 +196,10 @@ describe("selectExperiences — IDs that aren't in the library", () => {
     });
     const callClaude = claudeReturnsInOrder(unknownId, unknownId);
 
-    const outcome = await selectExperiences({ library, jobDescription }, callClaude);
+    const outcome = await selectExperiences(
+      { library, jobDescription },
+      callClaude,
+    );
 
     expect(callClaude).toHaveBeenCalledTimes(2);
     expect(outcome).toEqual({ ok: false, error: expect.any(String) });

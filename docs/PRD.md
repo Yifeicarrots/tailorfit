@@ -1,6 +1,7 @@
 # TailorFit — Product Requirements
 
 ## Overview
+
 TailorFit helps job seekers tailor their resume to a specific job. Users store
 all their experiences and projects once. For each application, they paste a job
 description, and the app uses the Claude API to (1) select the most relevant
@@ -10,15 +11,18 @@ The user reviews and approves every change.
 Group: [Group #] — [Member names]
 
 ## Problem
+
 Job seekers often have more experiences than fit on a one-page resume, and the
 best ones to show change with every job. Tailoring by hand is slow, so many
 people send one generic resume everywhere and get fewer callbacks.
 
 ## Target Users
+
 - Students and new grads applying to many internships and entry-level roles
 - Career switchers whose varied background needs different framing per role
 
 ## User Stories
+
 1. As a job seeker, I want to save all my experiences and projects in one place,
    so I only enter them once.
 2. As a job seeker, I want to paste in a job description, so the app knows what
@@ -38,6 +42,7 @@ people send one generic resume everywhere and get fewer callbacks.
    app as me.
 
 ## Core Pipeline
+
 1. ExperienceSelector (Claude call #1): takes the experience library and job
    description, returns the IDs of the best-fit items with a reason for each,
    as JSON.
@@ -47,6 +52,7 @@ people send one generic resume everywhere and get fewer callbacks.
    (valid JSON, IDs that exist, no dropped bullets, no invented numbers or skills).
 
 ## Constraints
+
 - The Anthropic API key is used only in server-side code, never in the browser.
 - Rewrites must not add skills, employers, or numbers absent from the original.
 - Sample and test data use fictional people, never real resumes.
@@ -59,10 +65,12 @@ people send one generic resume everywhere and get fewer callbacks.
   follows the account across browsers and devices.
 
 ## Out of Scope
+
 - Exporting to PDF or Word
 - Job search or application tracking
 
 ## Success Measures
+
 - Selector eval: at least 90% average recall of human-labeled "must include"
   items across the sample job descriptions.
 - Every user story above works end to end in the demo.

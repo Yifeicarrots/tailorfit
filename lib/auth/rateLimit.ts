@@ -29,7 +29,10 @@ export function createRateLimiter(options: {
 }): (userId: string) => Promise<RateLimitOutcome> {
   return async (userId) => {
     const now = options.now();
-    const recent = await options.store.countSince(userId, now - options.windowMs);
+    const recent = await options.store.countSince(
+      userId,
+      now - options.windowMs,
+    );
     if (recent >= options.limit) {
       return {
         ok: false,

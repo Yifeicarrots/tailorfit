@@ -7,6 +7,7 @@ In Sprint 1, TailorFit was a local-only app with a demo sign-in and browser stor
 ## What worked
 
 **Plans before code.** My `/tdd-issue` skill made Claude plan every issue and wait for my approval before writing red → green commits. The approval step is where I made the real choices:
+
 - Neon Auth with email and password
 - deploying from GitHub Actions instead of Vercel's Git integration
 - making previews public
@@ -15,6 +16,7 @@ In Sprint 1, TailorFit was a local-only app with a demo sign-in and browser stor
 Every decision left a record in an issue or PR.
 
 **Checking in a real browser and the real database.** Unit tests passed in every case below; running the app found the bugs:
+
 - **Wrong error messages:** a wrong password showed "Couldn't reach the sign-in service", and any Claude failure on `/job` showed "Couldn't reach the server". Both looked like network problems.
 - **A lockout after merging my partner's work:** every user would have been stuck on "Please sign in".
 - **Bugs in my own test scripts**, such as a loop that kept clicking a disabled button.

@@ -14,8 +14,8 @@ export default function LibraryPage() {
         </Link>
         <h1 className="text-2xl font-semibold">Your experience library</h1>
         <p className="text-zinc-600 dark:text-zinc-400">
-          Save every experience and project once. TailorFit picks from these
-          for each job.
+          Save every experience and project once. TailorFit picks from these for
+          each job.
         </p>
       </header>
       <Suspense fallback={<p className="text-zinc-500">Loading…</p>}>

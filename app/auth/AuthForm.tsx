@@ -26,7 +26,11 @@ export function AuthForm({ mode }: { mode: "sign-in" | "sign-up" }) {
     try {
       const { error } =
         mode === "sign-up"
-          ? await authClient.signUp.email({ name: name.trim(), email, password })
+          ? await authClient.signUp.email({
+              name: name.trim(),
+              email,
+              password,
+            })
           : await authClient.signIn.email({ email, password });
       if (error) {
         setError(error.message ?? "Something went wrong. Please try again.");

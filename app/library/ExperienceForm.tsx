@@ -116,8 +116,12 @@ export function ExperienceForm({
       </div>
 
       <div className="flex flex-col gap-1">
-        <label htmlFor={fieldId("organization")} className="text-sm font-medium">
-          Organization <span className="font-normal text-zinc-500">(optional)</span>
+        <label
+          htmlFor={fieldId("organization")}
+          className="text-sm font-medium"
+        >
+          Organization{" "}
+          <span className="font-normal text-zinc-500">(optional)</span>
         </label>
         <input
           id={fieldId("organization")}

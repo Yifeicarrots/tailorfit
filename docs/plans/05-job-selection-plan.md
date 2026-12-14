@@ -1,9 +1,11 @@
 # Plan: #5 Job description and selection review screen
 
 ## Context
+
 Issue #5 (stories 2–4). The user pastes a job description, the selector picks items with reasons, the user adds or removes items, and "Continue" saves the job description and selection and opens `/review`. The rewriter (#6) and the comparison screen (#7) are both on main but not connected, because `/review` still shows fixtures. So this work also connects `/review` to the saved selection and `rewriteAction`, which makes the flow work end to end. `lib/types.ts` stays unchanged. Explore notes: `docs/notes/05-job-selection-explore.md`.
 
 ## Shape
+
 - **`lib/storage/storage.ts`** (TDD): `saveJobDescription` / `loadJobDescription` (string; missing or invalid → `""`), and `saveSelection` / `loadSelection` (`selectionResultSchema`; missing, corrupt, or invalid → `null`). Keys are `tailorfit:jobDescription` and `tailorfit:selection`. These reuse the existing `readJson`.
 - **`lib/selection/selectionEdits.ts`** (TDD, pure):
   - `removeFromSelection(selection, id)`
@@ -23,14 +25,17 @@ Issue #5 (stories 2–4). The user pastes a job description, the selector picks 
 - **`app/DemoSignIn.tsx`**: the signed-in view gets a "Tailor for a job" link to `/job`.
 
 ## TDD tests, in build order (red → green commits, refactor if needed)
+
 A. storage: job description round trip; missing → `""`; selection round trip; missing, corrupt, or schema-invalid → `null`.
 B. selectionEdits:
-  - remove keeps the order of the rest
-  - add appends with `"Added by you"` and doesn't duplicate
-  - `unselectedItems` excludes selected items
-  - `selectedExperiences` follows selection order and drops unknown IDs
+
+- remove keeps the order of the rest
+- add appends with `"Added by you"` and doesn't duplicate
+- `unselectedItems` excludes selected items
+- `selectedExperiences` follows selection order and drops unknown IDs
 
 ## Commits
+
 1. `docs(job): plan …` (copy of this plan to `docs/plans/05-job-selection-plan.md`)
 2. `test(storage): [red] …` → `feat(storage): [green] …`
 3. `test(selection): [red] …` → `feat(selection): [green] …`
@@ -39,9 +44,11 @@ B. selectionEdits:
 6. `feat(home): link to the job description screen (#5)`
 
 ## Afterwards
+
 - Comment on #7 saying `/review` is now connected (and which commit did it), without ticking my teammate's boxes.
 - Defaults from the explore notes: the manual reason is "Added by you"; the order is Claude's picks then added items; rewrites aren't saved.
 
 ## Verification
+
 - `npm test`, `npm run lint`, `npm run build`
 - Browser checklist for you: sign in → library has items → /job → paste a job description → picks with reasons → remove one, add one → reload (the job description and selection persist after Continue) → Continue → /review rewrites the chosen items → accept or edit → final version. Also check the error path (for example, with the key unset) shows "Try again". Real Claude calls cost a little; I won't run them myself.

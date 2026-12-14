@@ -31,7 +31,10 @@ const validResponse = {
     {
       id: "exp-cafe",
       bullets: [
-        { id: "cafe-1", rewritten: "Handled customer payments during weekend shifts" },
+        {
+          id: "cafe-1",
+          rewritten: "Handled customer payments during weekend shifts",
+        },
         { id: "cafe-2", rewritten: "Onboarded 3 new staff members" },
       ],
     },
@@ -96,9 +99,15 @@ describe("rewriteResume — invalid response", () => {
   const valid = JSON.stringify(validResponse);
 
   it("retries once when the response is not JSON, and uses the retry", async () => {
-    const callClaude = claudeReturnsInOrder("Sure! Here are your bullets.", valid);
+    const callClaude = claudeReturnsInOrder(
+      "Sure! Here are your bullets.",
+      valid,
+    );
 
-    const outcome = await rewriteResume({ experiences, jobDescription }, callClaude);
+    const outcome = await rewriteResume(
+      { experiences, jobDescription },
+      callClaude,
+    );
 
     expect(callClaude).toHaveBeenCalledTimes(2);
     expect(outcome.ok).toBe(true);
@@ -108,7 +117,10 @@ describe("rewriteResume — invalid response", () => {
     const missingBullets = JSON.stringify({ items: [{ id: "exp-cafe" }] });
     const callClaude = claudeReturnsInOrder(missingBullets, valid);
 
-    const outcome = await rewriteResume({ experiences, jobDescription }, callClaude);
+    const outcome = await rewriteResume(
+      { experiences, jobDescription },
+      callClaude,
+    );
 
     expect(callClaude).toHaveBeenCalledTimes(2);
     expect(outcome.ok).toBe(true);
@@ -128,16 +140,25 @@ describe("rewriteResume — invalid response", () => {
     });
     const callClaude = claudeReturnsInOrder(emptyRewrite, valid);
 
-    const outcome = await rewriteResume({ experiences, jobDescription }, callClaude);
+    const outcome = await rewriteResume(
+      { experiences, jobDescription },
+      callClaude,
+    );
 
     expect(callClaude).toHaveBeenCalledTimes(2);
     expect(outcome.ok).toBe(true);
   });
 
   it("returns an error without the response text after two invalid responses", async () => {
-    const callClaude = claudeReturnsInOrder("not json at all", "still not json");
+    const callClaude = claudeReturnsInOrder(
+      "not json at all",
+      "still not json",
+    );
 
-    const outcome = await rewriteResume({ experiences, jobDescription }, callClaude);
+    const outcome = await rewriteResume(
+      { experiences, jobDescription },
+      callClaude,
+    );
 
     expect(callClaude).toHaveBeenCalledTimes(2);
     expect(outcome).toEqual({ ok: false, error: expect.any(String) });
@@ -148,15 +169,24 @@ describe("rewriteResume — invalid response", () => {
 describe("rewriteResume — IDs that don't match the input", () => {
   const valid = JSON.stringify(validResponse);
 
-  function withBullets(itemId: string, bullets: { id: string; rewritten: string }[]) {
+  function withBullets(
+    itemId: string,
+    bullets: { id: string; rewritten: string }[],
+  ) {
     return JSON.stringify({ items: [{ id: itemId, bullets }] });
   }
 
   it("retries once when an experience ID is not in the input", async () => {
-    const unknownItem = withBullets("exp-ghost", validResponse.items[0].bullets);
+    const unknownItem = withBullets(
+      "exp-ghost",
+      validResponse.items[0].bullets,
+    );
     const callClaude = claudeReturnsInOrder(unknownItem, valid);
 
-    const outcome = await rewriteResume({ experiences, jobDescription }, callClaude);
+    const outcome = await rewriteResume(
+      { experiences, jobDescription },
+      callClaude,
+    );
 
     expect(callClaude).toHaveBeenCalledTimes(2);
     expect(outcome).toMatchObject({ ok: true });
@@ -164,12 +194,18 @@ describe("rewriteResume — IDs that don't match the input", () => {
 
   it("retries once when a bullet ID is not in the input", async () => {
     const unknownBullet = withBullets("exp-cafe", [
-      { id: "cafe-1", rewritten: "Handled customer payments during weekend shifts" },
+      {
+        id: "cafe-1",
+        rewritten: "Handled customer payments during weekend shifts",
+      },
       { id: "cafe-9", rewritten: "Onboarded 3 new staff members" },
     ]);
     const callClaude = claudeReturnsInOrder(unknownBullet, valid);
 
-    const outcome = await rewriteResume({ experiences, jobDescription }, callClaude);
+    const outcome = await rewriteResume(
+      { experiences, jobDescription },
+      callClaude,
+    );
 
     expect(callClaude).toHaveBeenCalledTimes(2);
     expect(outcome).toMatchObject({ ok: true });
@@ -177,11 +213,17 @@ describe("rewriteResume — IDs that don't match the input", () => {
 
   it("retries once when a bullet is missing from the response", async () => {
     const droppedBullet = withBullets("exp-cafe", [
-      { id: "cafe-1", rewritten: "Handled customer payments during weekend shifts" },
+      {
+        id: "cafe-1",
+        rewritten: "Handled customer payments during weekend shifts",
+      },
     ]);
     const callClaude = claudeReturnsInOrder(droppedBullet, valid);
 
-    const outcome = await rewriteResume({ experiences, jobDescription }, callClaude);
+    const outcome = await rewriteResume(
+      { experiences, jobDescription },
+      callClaude,
+    );
 
     expect(callClaude).toHaveBeenCalledTimes(2);
     expect(outcome).toMatchObject({ ok: true });
@@ -189,11 +231,17 @@ describe("rewriteResume — IDs that don't match the input", () => {
 
   it("returns an error after two responses with mismatched IDs", async () => {
     const droppedBullet = withBullets("exp-cafe", [
-      { id: "cafe-1", rewritten: "Handled customer payments during weekend shifts" },
+      {
+        id: "cafe-1",
+        rewritten: "Handled customer payments during weekend shifts",
+      },
     ]);
     const callClaude = claudeReturnsInOrder(droppedBullet, droppedBullet);
 
-    const outcome = await rewriteResume({ experiences, jobDescription }, callClaude);
+    const outcome = await rewriteResume(
+      { experiences, jobDescription },
+      callClaude,
+    );
 
     expect(callClaude).toHaveBeenCalledTimes(2);
     expect(outcome).toEqual({ ok: false, error: expect.any(String) });
@@ -207,7 +255,10 @@ describe("rewriteResume — invented numbers or skills", () => {
       {
         id: "exp-cafe",
         bullets: [
-          { id: "cafe-1", rewritten: "Handled customer payments during weekend shifts" },
+          {
+            id: "cafe-1",
+            rewritten: "Handled customer payments during weekend shifts",
+          },
           { id: "cafe-2", rewritten: "Onboarded 5 new staff members" },
         ],
       },
@@ -250,7 +301,10 @@ describe("rewriteResume — invented numbers or skills", () => {
   it("uses the fixed rewrite and keeps the rewrites that already passed", async () => {
     const outcome = await rewriteResume(
       { experiences, jobDescription },
-      claudeReturnsInOrder(inventsNumber, retryFor("Onboarded 3 new staff members")),
+      claudeReturnsInOrder(
+        inventsNumber,
+        retryFor("Onboarded 3 new staff members"),
+      ),
     );
 
     expect(outcome.ok && outcome.result.items[0].bullets).toEqual([
@@ -272,7 +326,10 @@ describe("rewriteResume — invented numbers or skills", () => {
   it("keeps the original and flags the bullet when the retry still invents", async () => {
     const outcome = await rewriteResume(
       { experiences, jobDescription },
-      claudeReturnsInOrder(inventsNumber, retryFor("Onboarded 3 new staff using Excel")),
+      claudeReturnsInOrder(
+        inventsNumber,
+        retryFor("Onboarded 3 new staff using Excel"),
+      ),
     );
 
     expect(outcome.ok && outcome.result.items[0].bullets).toEqual([
@@ -319,7 +376,10 @@ describe("rewriteResume — privacy", () => {
         {
           id: "exp-cafe",
           bullets: [
-            { id: "cafe-1", rewritten: "Handled customer payments during weekend shifts" },
+            {
+              id: "cafe-1",
+              rewritten: "Handled customer payments during weekend shifts",
+            },
             { id: "cafe-2", rewritten: "Onboarded 5 new staff members" },
           ],
         },
@@ -329,13 +389,22 @@ describe("rewriteResume — privacy", () => {
       items: [
         {
           id: "exp-cafe",
-          bullets: [{ id: "cafe-2", rewritten: "Onboarded 3 new staff using Excel" }],
+          bullets: [
+            { id: "cafe-2", rewritten: "Onboarded 3 new staff using Excel" },
+          ],
         },
       ],
     });
-    const callClaude = claudeReturnsInOrder("not json", inventsNumber, stillInvents);
+    const callClaude = claudeReturnsInOrder(
+      "not json",
+      inventsNumber,
+      stillInvents,
+    );
 
-    const outcome = await rewriteResume({ experiences, jobDescription }, callClaude);
+    const outcome = await rewriteResume(
+      { experiences, jobDescription },
+      callClaude,
+    );
 
     expect(outcome.ok && outcome.result.items[0].bullets[1].flagged).toBe(true);
     for (const spy of spies) {

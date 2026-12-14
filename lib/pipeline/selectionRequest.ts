@@ -22,7 +22,10 @@ export async function selectFromRequest(
   const size = checkRequestSize(library, parsed.data);
   if (!size.ok) return size;
   try {
-    return await selectExperiences({ library, jobDescription: parsed.data }, callClaude);
+    return await selectExperiences(
+      { library, jobDescription: parsed.data },
+      callClaude,
+    );
   } catch (error) {
     // callClaude's errors never include prompt or response content.
     return {

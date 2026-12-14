@@ -9,7 +9,7 @@ const pool = new Pool({ connectionString: process.env.DATABASE_URL });
 attachDatabasePool(pool);
 
 export const db: Db = {
-  query: async <Row,>(sql: string, params?: unknown[]) => {
+  query: async <Row>(sql: string, params?: unknown[]) => {
     const result = await pool.query(sql, params);
     return { rows: result.rows as Row[] };
   },

@@ -57,17 +57,17 @@ Then, in Claude Code, give it this prompt:
 
 That run saved nine screenshots in [`screenshots/`](screenshots/):
 
-| # | Step | Screenshot |
-|---|---|---|
-| 1 | Home page, signed out | `01-home-signed-out.png` |
-| 2 | Signed in as Steph | `02-signed-in.png` |
-| 3 | Still signed in after reload | `03-signed-in-after-reload.png` |
-| 4 | Empty `/library` | `04-library-empty.png` |
-| 5 | Form filled in, with two bullets | `05-form-filled.png` |
-| 6 | Experience saved | `06-experience-saved.png` |
-| 7 | Still there after reload | `07-library-after-reload.png` |
-| 8 | Home shows "1 saved item" | `08-home-before-sign-out.png` |
-| 9 | Signed out | `09-signed-out.png` |
+| #   | Step                             | Screenshot                      |
+| --- | -------------------------------- | ------------------------------- |
+| 1   | Home page, signed out            | `01-home-signed-out.png`        |
+| 2   | Signed in as Steph               | `02-signed-in.png`              |
+| 3   | Still signed in after reload     | `03-signed-in-after-reload.png` |
+| 4   | Empty `/library`                 | `04-library-empty.png`          |
+| 5   | Form filled in, with two bullets | `05-form-filled.png`            |
+| 6   | Experience saved                 | `06-experience-saved.png`       |
+| 7   | Still there after reload         | `07-library-after-reload.png`   |
+| 8   | Home shows "1 saved item"        | `08-home-before-sign-out.png`   |
+| 9   | Signed out                       | `09-signed-out.png`             |
 
 Every step passed, and the browser console had no errors or warnings. The
 experience used in the test is fictional.

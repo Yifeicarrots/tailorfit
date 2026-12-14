@@ -144,7 +144,10 @@ describe("rewriteFromRequest — size limits", () => {
   it("rejects a job description over the limit without calling Claude", async () => {
     const callClaude = claudeReturns(validResponse);
     const outcome = await rewriteFromRequest(
-      { experiences, jobDescription: "a".repeat(MAX_JOB_DESCRIPTION_CHARS + 1) },
+      {
+        experiences,
+        jobDescription: "a".repeat(MAX_JOB_DESCRIPTION_CHARS + 1),
+      },
       callClaude,
     );
     expect(outcome).toEqual({

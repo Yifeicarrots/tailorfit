@@ -13,7 +13,11 @@ import {
   selectedExperiences,
   unselectedItems,
 } from "@/lib/selection/selectionEdits";
-import type { Experience, ExperienceLibrary, SelectionResult } from "@/lib/types";
+import type {
+  Experience,
+  ExperienceLibrary,
+  SelectionResult,
+} from "@/lib/types";
 import { MAX_JOB_DESCRIPTION_CHARS } from "@/lib/pipeline/requestLimits";
 
 const primaryButton =
@@ -45,7 +49,9 @@ export function JobScreen({
 }) {
   const router = useRouter();
   const [jobDescription, setJobDescription] = useState(initialJobDescription);
-  const [selection, setSelection] = useState<SelectionResult | null>(initialSelection);
+  const [selection, setSelection] = useState<SelectionResult | null>(
+    initialSelection,
+  );
   const [error, setError] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
 
@@ -54,7 +60,10 @@ export function JobScreen({
   // whether the save worked.
   async function saveDraft(next: SelectionResult): Promise<boolean> {
     try {
-      const outcome = await saveDraftAction({ jobDescription, selection: next });
+      const outcome = await saveDraftAction({
+        jobDescription,
+        selection: next,
+      });
       if (!outcome.ok) setError(outcome.error);
       return outcome.ok;
     } catch {
@@ -221,7 +230,9 @@ export function JobScreen({
                     <button
                       type="button"
                       className={secondaryButton}
-                      onClick={() => persist(addToSelection(selection, item.id))}
+                      onClick={() =>
+                        persist(addToSelection(selection, item.id))
+                      }
                     >
                       Add
                     </button>

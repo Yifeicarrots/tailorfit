@@ -20,8 +20,7 @@ export type FormField = "title" | "startDate" | "endDate" | "bullets";
 export type FormErrors = Partial<Record<FormField, string>>;
 
 export type FormResult =
-  | { ok: true; experience: Experience }
-  | { ok: false; errors: FormErrors };
+  { ok: true; experience: Experience } | { ok: false; errors: FormErrors };
 
 export function emptyForm(newId: NewId): ExperienceFormValues {
   return {
@@ -36,7 +35,9 @@ export function emptyForm(newId: NewId): ExperienceFormValues {
   };
 }
 
-export function formFromExperience(experience: Experience): ExperienceFormValues {
+export function formFromExperience(
+  experience: Experience,
+): ExperienceFormValues {
   return {
     id: experience.id,
     type: experience.type,
@@ -61,7 +62,10 @@ export function removeBulletRow(
   bulletId: string,
 ): ExperienceFormValues {
   if (values.bullets.length <= 1) return values;
-  return { ...values, bullets: values.bullets.filter((b) => b.id !== bulletId) };
+  return {
+    ...values,
+    bullets: values.bullets.filter((b) => b.id !== bulletId),
+  };
 }
 
 export function experienceFromForm(values: ExperienceFormValues): FormResult {

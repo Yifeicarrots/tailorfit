@@ -12,7 +12,13 @@ describe("withUser", () => {
   });
 
   it("runs the action with the signed-in user's ID", async () => {
-    const run = vi.fn(async (userId: string) => ({ ok: true as const, userId }));
-    expect(await withUser(async () => "user-1", run)).toEqual({ ok: true, userId: "user-1" });
+    const run = vi.fn(async (userId: string) => ({
+      ok: true as const,
+      userId,
+    }));
+    expect(await withUser(async () => "user-1", run)).toEqual({
+      ok: true,
+      userId: "user-1",
+    });
   });
 });

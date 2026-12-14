@@ -10,8 +10,7 @@ import {
 import { checkNoInvention } from "./validate";
 
 export type RewriteOutcome =
-  | { ok: true; result: RewriteResult }
-  | { ok: false; error: string };
+  { ok: true; result: RewriteResult } | { ok: false; error: string };
 
 // Claude's raw response. `original` and `flagged` are added by our code.
 const claudeRewriteSchema = z.object({
@@ -181,7 +180,9 @@ export async function rewriteResume(
     buildRewriteRetryPrompt(failing, input.jobDescription, feedback),
     failing,
   );
-  const retryRewrites = retry ? rewritesByKey(retry) : new Map<string, string>();
+  const retryRewrites = retry
+    ? rewritesByKey(retry)
+    : new Map<string, string>();
   const problemsByKey = new Map(
     feedback.map((f) => [bulletKey(f.itemId, f.bulletId), f.problems]),
   );

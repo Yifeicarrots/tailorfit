@@ -28,7 +28,9 @@ function draft(ids: string[]) {
 describe("buildRewriteRequest", () => {
   it("returns null without a draft or before anything is selected", () => {
     expect(buildRewriteRequest(null, library)).toBeNull();
-    expect(buildRewriteRequest({ jobDescription, selection: null }, library)).toBeNull();
+    expect(
+      buildRewriteRequest({ jobDescription, selection: null }, library),
+    ).toBeNull();
   });
 
   it("returns the selected library items, in the selection's order, with the job description", () => {

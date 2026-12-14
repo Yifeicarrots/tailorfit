@@ -32,7 +32,9 @@ function loadFixtures(): { fixtures: EvalFixture[]; skipped: string[] } {
     } else if (parsed.unlabeled) {
       skipped.push(file);
     } else {
-      throw new Error(`Invalid fixture ${file}:\n${parsed.problems.join("\n")}`);
+      throw new Error(
+        `Invalid fixture ${file}:\n${parsed.problems.join("\n")}`,
+      );
     }
   }
   return { fixtures, skipped };

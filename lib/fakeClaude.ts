@@ -1,5 +1,8 @@
 import type { CallClaude } from "./claude";
-import { REWRITER_SYSTEM_PROMPT, SELECTOR_SYSTEM_PROMPT } from "./pipeline/prompts";
+import {
+  REWRITER_SYSTEM_PROMPT,
+  SELECTOR_SYSTEM_PROMPT,
+} from "./pipeline/prompts";
 
 const FAKE_PICKS = 3;
 
@@ -28,7 +31,10 @@ export const fakeCallClaude: CallClaude = async (system, prompt) => {
     return JSON.stringify({
       items: experiencesFrom(prompt).map((item) => ({
         id: item.id,
-        bullets: item.bullets.map((bullet) => ({ id: bullet.id, rewritten: bullet.text })),
+        bullets: item.bullets.map((bullet) => ({
+          id: bullet.id,
+          rewritten: bullet.text,
+        })),
       })),
     });
   }
@@ -37,6 +43,8 @@ export const fakeCallClaude: CallClaude = async (system, prompt) => {
 
 // E2E runs set TAILORFIT_FAKE_CLAUDE=1. Vercel sets VERCEL on every build
 // and deployment, so a deployed app always uses the real Claude.
-export function shouldUseFakeClaude(env: Record<string, string | undefined>): boolean {
+export function shouldUseFakeClaude(
+  env: Record<string, string | undefined>,
+): boolean {
   return env.TAILORFIT_FAKE_CLAUDE === "1" && !env.VERCEL;
 }

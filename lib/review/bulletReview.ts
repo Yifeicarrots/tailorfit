@@ -21,8 +21,7 @@ export type ReviewState = {
 };
 
 export type ReviewAction =
-  | { type: "accept"; key: string }
-  | { type: "edit"; key: string; text: string };
+  { type: "accept"; key: string } | { type: "edit"; key: string; text: string };
 
 export function initReview(
   result: RewriteResult,
