@@ -8,9 +8,13 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ## Commands
 
 - `npm run dev` — dev server at http://localhost:3000 (Turbopack)
-- `npm run build` — production build; also the type-check gate (no separate `tsc` script)
-- `npm run lint` — ESLint 9 flat config (no Prettier)
-- `npm test` — Vitest unit tests only; no network, no API key
+- `npm run build` — production build
+- `npm run typecheck` — `next typegen && tsc --noEmit` (generates route types first)
+- `npm run lint` — ESLint 9 flat config
+- `npm run format:check` — Prettier check (`.prettierrc.json`, `.prettierignore`); fix with `npx prettier --write <files>`. Never reformat `.claude/skills/*/v1/`, `evals/fixtures/` or the root `.txt` logs (all in `.prettierignore`)
+- `npm test` — Vitest unit and integration tests; no network, no API key
+- `npm run test:coverage` — the same with v8 coverage on `lib/`; thresholds in `vitest.config.ts` (lines 98, functions 99, branches 95, statements 98) fail CI on a real drop
+- `npm run db:migrate` — apply `db/migrations/` over `DATABASE_URL_UNPOOLED` (loads `.env.local`); Vercel runs it before each build
 - `npm run test:e2e` — Playwright E2E tests in `e2e/`. Builds and starts the app on port 3100 against the Neon `e2e` branch (`.env.e2e.local`, from `neon env pull --branch e2e --file .env.e2e.local` plus a `NEON_AUTH_COOKIE_SECRET`), never production data
 - `npm run eval` — real-API eval suite. **Humans only — never run it** (denied in `.claude/settings.json`)
 
