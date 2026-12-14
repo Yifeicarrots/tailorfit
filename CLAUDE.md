@@ -55,6 +55,22 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - Ask before adding any dependency.
 - Track progress in GitHub issues, not in CLAUDE.md.
 
+## Claude Code tooling and CI
+
+- **Hooks** (`.claude/settings.json`, scripts in `.claude/hooks/`, tested by `hooks.test.ts`; they need `jq`):
+  - PreToolUse `protect-files.sh` blocks edits to `.env*` files and to the three root `.txt` session logs. It fails closed. Don't work around a block; ask the user.
+  - PostToolUse `lint-edited-file.sh` runs ESLint on each edited file and hands errors back to fix.
+  - Stop `test-on-stop.sh` runs `npm test` when a turn ends and reports failures, except right after a `test(scope): [red] …` commit.
+- **Agent**: `.claude/agents/security-reviewer.md` reviews a change against the OWASP section below and reports only. Run it after changing Server Actions, `lib/claude.ts`, auth, config or dependencies, and before opening a PR.
+- **Skills**: `/tdd-issue` and `/fix-issue` (`.claude/skills/`). Each `v1/` is archived unchanged; changes are recorded in its `CHANGELOG.md`.
+- **MCP**: Playwright (`.mcp.json`) for browser checks of UI changes.
+- **Auto-memory**: what Claude Code saved for this project is described in `docs/auto-memory.md`. Memory never holds secrets.
+- **Gitleaks pre-commit**: `.githooks/pre-commit` scans staged changes. Enable once per clone with `git config core.hooksPath .githooks`.
+- **CI** (`.github/workflows/`):
+  - `ci.yml` on every PR and push to `main`: lint, Prettier check, typecheck, unit tests with coverage; Playwright E2E on the Neon `e2e` branch with the fake Claude; `npm audit --audit-level=high`; Gitleaks.
+  - `claude-review.yml`: a Claude C.L.E.A.R. review comment when a PR opens or gets new commits.
+  - `deploy.yml`: Vercel preview per PR, production on push to `main` (see Deployment above).
+
 ## Security (OWASP Top 10)
 
 Check every change against the items that apply to TailorFit:
