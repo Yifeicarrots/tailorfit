@@ -4,6 +4,25 @@ Sprint 2: Project 3 work (#12–#23). Format: [`TEMPLATE.md`](TEMPLATE.md). Newe
 
 <!-- Add new entries below this line. -->
 
+### 2026-12-14 (evening) · Yang Zhang
+
+_A second entry today, written at the end of the day: the deadline is close, so the last round of work is recorded on the day it happened instead of tomorrow._
+
+**Done since last standup**
+
+- Merged with C.L.E.A.R. reviews: #35 (standup), #36 (PR template), #37 (MIT license and thumbnail), #38 (README links to the video, blog and slides)
+- Ran `security-reviewer` on PR #29 and saved its report there; closed #20, #17, #19, #10, and #4 and #34 as not planned
+- Added `ANTHROPIC_API_KEY` to Vercel production; a real-Claude smoke test passed on https://tailorfit-chi.vercel.app; closed #14
+- Uploaded the video (https://youtu.be/OL-RVeauECM), made the slides and submitted the showcase form (#23)
+
+**Next**
+
+- Close #22 and #23 once the remaining items below are in
+
+**Blocked / need from partner**
+
+- @Yanni: save the finished dev.to post (title, draft note, [IMAGE], video link) and add your 2nd and 3rd Sprint 2 standups
+
 ### 2026-12-14 · Yang Zhang
 
 **Done since last standup**
