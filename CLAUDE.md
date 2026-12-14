@@ -119,7 +119,8 @@ A change is done only when every item that applies is true:
 - Conventional Commits with scopes: `feat(selector):`, `fix(rewriter):`, `docs:`, `chore:`, plus custom `eval:`.
 - TDD steps are separate commits, marked after the colon:
   `test(rewriter): [red] …` → `feat(rewriter): [green] …` → `refactor(rewriter): …`.
-  A failing suite on `main` after a red commit is expected — don't add hooks that block it.
-- Committing directly to `main` is fine; feature branches are optional for larger work. No reviews; self-merge.
-- Always `git pull --rebase` before pushing. Rebasing a branch onto `main` before merging is fine.
-- **Never squash.** Never rebase commits that have been pushed and pulled by the other person.
+  A failing suite on a feature branch after a red commit is expected — don't add hooks that block it. `main` only receives merged PRs with green CI.
+- **One branch and PR per issue** (named after it, e.g. `12-database`); no direct commits to `main`. Each PR gets a C.L.E.A.R. review and an AI disclosure (see Definition of Done). Merge only after the user's OK.
+- **Merge with a merge commit. Never squash.**
+- Bring a shared branch up to date by merging `main` into it, not by rebasing. Never rebase or force-push commits the other person may have pulled. `git pull --rebase` is fine only for your own unpushed commits.
+- Stage files by explicit path, never `git add -A`, so the root `.txt` session logs and local files stay out of commits.
