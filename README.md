@@ -131,3 +131,7 @@ npm test                                     # unit tests (no network, no API ke
 ```
 
 Pages: `/` (home and sign-in links), `/auth/sign-in` and `/auth/sign-up`, `/library` (experience library), `/job` (job description and selection), `/review` (bullet comparison).
+
+## License
+
+[MIT](LICENSE) © 2026 Yang Zhang and Yanni Zhao
