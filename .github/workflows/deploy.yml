@@ -1,0 +1,79 @@
+# Preview deploy for every PR, production deploy on every push to main.
+# Vercel builds remotely (not --prebuilt): database and auth values are
+# Vercel Secrets, which `vercel pull` never returns to a runner. The build
+# applies db/migrations to that environment's Neon branch first (vercel.json).
+# Needs repo secrets VERCEL_TOKEN, VERCEL_ORG_ID and VERCEL_PROJECT_ID.
+name: Deploy
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+  pull-requests: write
+
+concurrency:
+  group: deploy-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+  VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+  VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+  VERCEL_CLI_VERSION: 69.1.0
+  # Stable preview URL, registered as a Neon Auth trusted domain on the
+  # preview branch. The latest PR deploy takes it over.
+  PREVIEW_ALIAS: tailorfit-preview.vercel.app
+
+jobs:
+  preview:
+    # Fork PRs get no secrets, so they can't deploy.
+    if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    environment: preview
+    steps:
+      - uses: actions/checkout@v4
+      - run: npm install -g vercel@${{ env.VERCEL_CLI_VERSION }}
+      - id: deploy
+        # Non-interactive output is JSON; take the deployment host from its
+        # top-level url (CLI 69 has no .deployment.url).
+        # Assign first: inside echo "$(...)" a failed deploy would go unnoticed.
+        # On failure, print Vercel's output: its errors are in the JSON, and
+        # piping straight into jq would hide them.
+        shell: bash
+        run: |
+          if ! out=$(vercel deploy --yes --json) || ! url=$(jq -er '.url | sub("^https://"; "")' <<<"$out"); then
+            echo "::error::vercel deploy failed"
+            printf '%s\n' "$out" | head -c 4000
+            exit 1
+          fi
+          echo "url=$url" >> "$GITHUB_OUTPUT"
+      - run: vercel alias set "${{ steps.deploy.outputs.url }}" "$PREVIEW_ALIAS"
+      - name: Comment the preview URL on the PR
+        uses: actions/github-script@v7
+        with:
+          script: |
+            await github.rest.issues.createComment({
+              issue_number: context.issue.number,
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              body: [
+                `**Preview deployed** for ${context.sha.slice(0, 7)}`,
+                `- Sign in here: https://${process.env.PREVIEW_ALIAS}`,
+                `- This deployment: ${{ steps.deploy.outputs.url }}`,
+                "",
+                "Uses the Neon `preview` branch, not production data.",
+              ].join("\n"),
+            });
+
+  production:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - uses: actions/checkout@v4
+      - run: npm install -g vercel@${{ env.VERCEL_CLI_VERSION }}
+      - run: vercel deploy --yes --prod

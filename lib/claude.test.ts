@@ -1,7 +1,17 @@
-import type Anthropic from "@anthropic-ai/sdk";
+import Anthropic from "@anthropic-ai/sdk";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { callClaude, createCallClaude, type ClaudeClient } from "@/lib/claude";
 import { CLAUDE_MODEL } from "@/lib/config";
+import { buildSelectionPrompt, SELECTOR_SYSTEM_PROMPT } from "@/lib/pipeline/prompts";
+
+// callClaude builds its own SDK client from ANTHROPIC_API_KEY; replace the
+// SDK so that path runs without a network call.
+const sdkCreate = vi.hoisted(() => vi.fn());
+vi.mock("@anthropic-ai/sdk", () => ({
+  default: vi.fn(function () {
+    return { beta: { messages: { create: sdkCreate } } };
+  }),
+}));
 
 type BetaMessage = Anthropic.Beta.Messages.BetaMessage;
 type CreateParams = Anthropic.Beta.Messages.MessageCreateParamsNonStreaming;
@@ -95,5 +105,29 @@ describe("callClaude", () => {
     vi.stubEnv("ANTHROPIC_API_KEY", "");
 
     await expect(callClaude("s", "p")).rejects.toThrow(/ANTHROPIC_API_KEY/);
+  });
+
+  it("answers with the fake, without an API key, when TAILORFIT_FAKE_CLAUDE=1 off Vercel", async () => {
+    vi.stubEnv("ANTHROPIC_API_KEY", "");
+    vi.stubEnv("TAILORFIT_FAKE_CLAUDE", "1");
+    vi.stubEnv("VERCEL", "");
+    const text = await callClaude(SELECTOR_SYSTEM_PROMPT, buildSelectionPrompt([], "Any job"));
+    expect(JSON.parse(text)).toEqual({ selected: [] });
+  });
+
+  it("ignores TAILORFIT_FAKE_CLAUDE on Vercel and still needs the API key", async () => {
+    vi.stubEnv("ANTHROPIC_API_KEY", "");
+    vi.stubEnv("TAILORFIT_FAKE_CLAUDE", "1");
+    vi.stubEnv("VERCEL", "1");
+    await expect(callClaude("s", "p")).rejects.toThrow(/ANTHROPIC_API_KEY/);
+  });
+
+  // Last: callClaude keeps the client it creates for later calls.
+  it("creates an SDK client from ANTHROPIC_API_KEY and returns the response text", async () => {
+    vi.stubEnv("ANTHROPIC_API_KEY", "test-key");
+    vi.stubEnv("TAILORFIT_FAKE_CLAUDE", "");
+    sdkCreate.mockResolvedValue(fakeMessage([{ type: "text", text: "hello" }]));
+    expect(await callClaude("s", "p")).toBe("hello");
+    expect(Anthropic).toHaveBeenCalledWith({ apiKey: "test-key" });
   });
 });

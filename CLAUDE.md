@@ -11,6 +11,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - `npm run build` — production build; also the type-check gate (no separate `tsc` script)
 - `npm run lint` — ESLint 9 flat config (no Prettier)
 - `npm test` — Vitest unit tests only; no network, no API key
+- `npm run test:e2e` — Playwright E2E tests in `e2e/`. Builds and starts the app on port 3100 against the Neon `e2e` branch (`.env.e2e.local`, from `neon env pull --branch e2e --file .env.e2e.local` plus a `NEON_AUTH_COOKIE_SECRET`), never production data
 - `npm run eval` — real-API eval suite. **Humans only — never run it** (denied in `.claude/settings.json`)
 
 ## Stack
@@ -22,7 +23,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - **Auth**: Neon Auth (Managed Better Auth) via `@neon/auth`, email and password. Server instance and Claude guard in `lib/auth/server.ts`, browser client in `lib/auth/client.ts`, handler at `app/api/auth/[...path]`. Env: `NEON_AUTH_BASE_URL`, `NEON_AUTH_COOKIE_SECRET` (needed for `npm run build` too). Don't add Better Auth plugins or call `betterAuth()`; Neon hosts the auth server.
 - **Claude**: `@anthropic-ai/sdk`, model `claude-sonnet-5-5` defined once as `CLAUDE_MODEL` in `lib/config.ts` — never hardcode it elsewhere.
 - **Zod** validates every Claude JSON response.
-- **Deployment.** The app may be deployed publicly (Vercel, #14) only behind Neon Auth and the per-user hourly limit on Claude actions (20 selections or rewrites per user per hour, each up to 2 Claude calls with its retry; `lib/auth/server.ts`). Every Claude Server Action must go through `guardClaudeAction`. `ANTHROPIC_API_KEY` and the auth secrets live only in `.env.local` locally and in the host's environment variables. Rate-limit counts are stored in Postgres (`claude_calls`), so the limit holds across server instances.
+- **Deployment**: Vercel project `kangroo/tailorfit`, production at https://tailorfit-chi.vercel.app. `.github/workflows/deploy.yml` deploys a preview for each PR (aliased to https://tailorfit-preview.vercel.app) and production on every push to `main`. Vercel builds remotely; `vercel.json` runs `npm run db:migrate` before `next build`. Production uses the Neon `production` branch, previews the `preview` branch. Setup and secrets: `docs/deploy.md`.
+- **Public deploys are safe only because** every Claude call needs a signed-in user and passes the per-user hourly limit (`guardClaudeAction`; 20 selections or rewrites per user per hour, each up to 2 Claude calls with its retry, counted in Postgres `claude_calls` so the limit holds across instances). Never add a Claude path that skips it. Secrets live only in `.env.local` locally and in Vercel as Secret-type env vars; never `NEXT_PUBLIC_` anything sensitive. A new Vercel domain must be added to that Neon branch's trusted domains (`neon neon-auth domain add`) or sign-in fails.
 - Pages use generated route types (e.g. `LayoutProps<"/">`) from `.next/types`. Path alias `@/*` → repo root.
 
 ## Architecture
@@ -70,6 +72,7 @@ Check every change against the items that apply to TailorFit:
 - **Red step**: write only the failing test. **Green step**: minimum implementation; never modify the test. Then refactor if needed.
 - Unit tests are colocated (`foo.test.ts` beside `foo.ts`) and mock `callClaude`. Database tests run against an in-process Postgres (PGlite, `migratedTestDb()` in `lib/db/testDb.ts`) with the real migrations, so `npm test` needs no network.
 - `vitest.setup.ts` mocks `server-only` once for all tests; don't mock it in individual test files.
+- **E2E** (`e2e/*.spec.ts`): each test signs up its own fictional `@example.com` user, so tests never share data. Assert inside `page.getByRole("main")`: Next.js keeps the previous page's hidden `<main>` after a client navigation. Claude's answers come from `lib/fakeClaude.ts`: `playwright.config.ts` always sets `TAILORFIT_FAKE_CLAUDE=1`, so E2E never calls the real API. The switch is ignored when `VERCEL` is set; never set it in a Vercel environment.
 - Evals live in `evals/` and are excluded from the Vitest config. Fixtures are JSON in `evals/fixtures/`; each run's scores are saved to `evals/results/` with the date. Evals run manually, never in CI.
 - Claude may draft fictional resumes and job descriptions for fixtures, but **never writes or edits the "must include" labels** — the two team members label them independently.
 - Never weaken a validation check, loosen a Zod schema, or edit a fixture to make a test or eval pass.

@@ -96,16 +96,25 @@ Every step is its own commit, named `test(scope): [red] …` → `feat(scope): [
 
 [`docs/retrospective.md`](docs/retrospective.md)
 
+## Live app
+
+**Production: https://tailorfit-chi.vercel.app**. Create an account with any email and password, load the sample library, then tailor it to a job.
+
+Every pull request also gets a preview at https://tailorfit-preview.vercel.app, which uses a separate database. Deployment setup: [`docs/deploy.md`](docs/deploy.md).
+
 ## Running it locally
 
-TailorFit can be deployed publicly (Vercel, #14) behind Neon Auth (email and password) and a per-user limit of 20 Claude actions (selections or rewrites, each up to 2 Claude calls) per hour, so a public URL can't run up the API bill. The API key and auth secrets live only in `.env.local` or the host's environment variables. Libraries, drafts and rate-limit counts are stored in Neon Postgres (`npm run db:migrate` applies the schema).
+Anyone can sign up, so every Claude call requires a signed-in user and counts against a per-user limit of 20 Claude actions (selections or rewrites) per hour, stored in Neon Postgres with each user's library and drafts.
 
 ```bash
-npm install                 # npm ci currently fails: package-lock.json is out of sync
+npm install
 brew install gitleaks jq && git config core.hooksPath .githooks  # secrets check on commit; jq is needed by the Claude Code hooks
-cp .env.example .env.local  # then add ANTHROPIC_API_KEY and the NEON_AUTH_* values
-npm run dev                 # http://localhost:3000
-npm test                    # unit tests (no network, no API key)
+neon link && neon env pull                   # database and Neon Auth URLs into .env.local
+echo "NEON_AUTH_COOKIE_SECRET=$(openssl rand -base64 32)" >> .env.local
+echo "ANTHROPIC_API_KEY=<your key>" >> .env.local
+npm run db:migrate                           # apply db/migrations
+npm run dev                                  # http://localhost:3000
+npm test                                     # unit tests (no network, no API key)
 ```
 
-Pages: `/` (home), `/auth/sign-in` and `/auth/sign-up` (Neon Auth), `/library` (experience library), `/job` (job description and selection review), `/review` (rewrites and bullet comparison).
+Pages: `/` (home and sign-in links), `/auth/sign-in` and `/auth/sign-up`, `/library` (experience library), `/job` (job description and selection), `/review` (bullet comparison).
