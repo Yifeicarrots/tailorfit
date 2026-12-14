@@ -22,3 +22,20 @@ Sprint 2: Project 3 work (#12–#23). Format: [`TEMPLATE.md`](TEMPLATE.md). Newe
 - @Yanni: reviews in order #24 → #26 → #29 → #30 → #28 (and #31 any time)
 - @Yanni: repo admin for me, or add 6 secrets: VERCEL_TOKEN / VERCEL_ORG_ID / VERCEL_PROJECT_ID and E2E_DATABASE_URL / E2E_DATABASE_URL_UNPOOLED / E2E_NEON_AUTH_BASE_URL
 - @Yanni: ANTHROPIC_API_KEY on Vercel (Production + Preview) for the real-Claude smoke check
+
+### 2026-12-13 · Yanni Zhao
+
+_Reconstructed from git history on Dec 13._ Not written as a standup on the day: it lists only that day's commits by Yanni (author date, `.mailmap` names). Git doesn't record plans or blockers. The rest of Sprint 2 (Dec 7–12) has no commits, so there are no other entries to reconstruct.
+
+**Done that day**
+
+- #5 job and selection screen: plan, storage and selection edits in red → green pairs (`a2b664f` → `1134cc8`, `8e572ee` → `20d74d3`), the `/job` screen, `/review` connected to the rewriter, home link (`183495a`, `b113e2a`, `e85f69b`)
+- Tooling, PR #25: hooks that protect `.env*` and the root logs, ESLint on edit and tests on stop (`85bbcf9`, `90416ec`, `c1a652b`), the `security-reviewer` agent (`2be6e8a`), Gitleaks pre-commit (`44f5958`), and hook-bypass fixes found in review (`ca336a2`, `1b87bbd`, `f1c741c`, `4ee287d`)
+- CI, PR #27: typecheck, Prettier config, coverage and E2E scripts (`25c9e92`, `ebfd7d7`, `7eb2014`, `c18baa8`), the CI pipeline and Claude PR review (`4b599de`, `0aa30bc`)
+- PR #24 follow-ups: per-user keys, input size limits, guard test, `@neon/env` removed, PRD and CLAUDE.md updates (`414b55b`, `7cd8f86`, `6d6e5fa`, `c3c9d7a`, `61af930`, `ba08f84`)
+- Merges in the agreed order, #24 → #26 → #29 → #25 → #31 → #27 → #28 → #32, with fixes along the way: size limits on the database-backed selection (`802efca` → `96c46d2`), the coverage exclusion (`c9831b3`), the Vercel preview step (`20a535c`, `dbb532b`)
+- Individual reflection (`cad4c68`)
+
+**Next** (from later commits): this sprint's final PR (Prettier format, Definition of Done, auto-memory, Sprint 2 doc, blog draft)
+
+**Blocked:** not recorded in git
