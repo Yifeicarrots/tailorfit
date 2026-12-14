@@ -1,5 +1,7 @@
 # TailorFit
 
+[![CI](https://github.com/Yifeicarrots/tailorfit/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Yifeicarrots/tailorfit/actions/workflows/ci.yml)
+
 TailorFit helps job seekers tailor their resume to a specific job. You store all your experiences and projects once. For each application, you paste in a job description, and the app uses the Claude API to pick your most relevant experiences and rewrite their bullet points to fit the role, without inventing skills, employers or numbers. You review and approve every change. See the [product requirements](docs/PRD.md).
 
 Built by **Yanni Zhao** and **Yang Zhang** for the P3 Claude Code workflow assignment.
@@ -12,9 +14,10 @@ flowchart LR
   U -. "sign in" .-> A["Neon Auth"]
   G --> S["ExperienceSelector<br/>Claude call 1"]
   G --> R["ResumeRewriter<br/>Claude call 2"]
-  S --> V["Validation<br/>Zod · IDs exist · no invented skills or numbers"]
-  R --> V
-  V --> U
+  S --> V1["Validation<br/>Zod · IDs exist"]
+  R --> V2["Validation<br/>Zod · IDs exist · no dropped bullets · no invented skills or numbers"]
+  V1 --> U
+  V2 --> U
   G --> D[("Neon Postgres<br/>library · job + selection · call counts")]
 ```
 
@@ -101,6 +104,16 @@ Every step is its own commit, named `test(scope): [red] …` → `feat(scope): [
 **Production: https://tailorfit-chi.vercel.app**. Create an account with any email and password, load the sample library, then tailor it to a job.
 
 Every pull request also gets a preview at https://tailorfit-preview.vercel.app, which uses a separate database. Deployment setup: [`docs/deploy.md`](docs/deploy.md).
+
+## Project 3: process and write-ups
+
+- **Tests and CI**: 235 unit and integration tests and 6 Playwright E2E tests. Coverage on `lib/` (Dec 13): 100% lines, 96.56% branches, 100% functions, 100% statements; CI fails below the thresholds in `vitest.config.ts`. Workflows: [`.github/workflows/`](.github/workflows/)
+- **Definition of Done** (with security criteria): [`CLAUDE.md`](CLAUDE.md#definition-of-done)
+- **Auto-memory**: what Claude Code saved and how it was used: [`docs/auto-memory.md`](docs/auto-memory.md)
+- **Sprints**: [Sprint 1](docs/sprints/sprint-1.md) and [Sprint 2](docs/sprints/sprint-2.md), each with planning and a retrospective
+- **Async standups**: [Sprint 1](docs/standups/sprint-1.md) and [Sprint 2](docs/standups/sprint-2.md)
+- **Individual reflections**: [Yang](docs/reflections/yang.md) and [Yanni](docs/reflections/yanni.md)
+- **Blog post draft**: [`docs/blog/draft.md`](docs/blog/draft.md) (outline: [`docs/blog/outline.md`](docs/blog/outline.md))
 
 ## Running it locally
 
