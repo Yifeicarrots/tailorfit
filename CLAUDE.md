@@ -101,7 +101,7 @@ A change is done only when every item that applies is true:
   - The no-invention check and Zod validation are not weakened.
 - **Migrations are backward-compatible.** `vercel.json` applies migrations before the build and never rolls them back, and all PRs share the Neon `preview` branch, so a migration must work with both the old and the new code: add tables, nullable columns or columns with defaults; never drop, rename or tighten in the same PR that stops using something. Remove the old column or table in a later PR, after `main` no longer reads it. Never edit a migration that has been merged; add a new one.
 - **Review**: a branch and PR per issue, with a C.L.E.A.R. review comment and an AI disclosure (% AI-generated, tool, human review applied). The automated `claude[bot]` review, including its inline comments, has been read and each point fixed or answered. Then the user's OK before merging.
-- **Docs**: CLAUDE.md, the README or `docs/` updated when a command, rule or setup step changes.
+- **Docs**: CLAUDE.md, the README or `docs/` updated when a command, rule or setup step changes. When this Definition of Done changes, update `.github/pull_request_template.md` to match.
 
 ## Testing
 
