@@ -38,13 +38,14 @@ jobs:
       - uses: actions/checkout@v4
       - run: npm install -g vercel@${{ env.VERCEL_CLI_VERSION }}
       - id: deploy
-        # Non-interactive output is JSON; take the deployment URL from it.
+        # Non-interactive output is JSON; take the deployment host from its
+        # top-level url (CLI 69 has no .deployment.url).
         # Assign first: inside echo "$(...)" a failed deploy would go unnoticed.
         # On failure, print Vercel's output: its errors are in the JSON, and
         # piping straight into jq would hide them.
         shell: bash
         run: |
-          if ! out=$(vercel deploy --yes --json) || ! url=$(jq -er .deployment.url <<<"$out"); then
+          if ! out=$(vercel deploy --yes --json) || ! url=$(jq -er '.url | sub("^https://"; "")' <<<"$out"); then
             echo "::error::vercel deploy failed"
             printf '%s\n' "$out" | head -c 4000
             exit 1
