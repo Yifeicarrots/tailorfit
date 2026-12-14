@@ -37,7 +37,12 @@ const result: RewriteResult = {
     {
       id: "a",
       bullets: [
-        { id: "a1", original: "Did x", rewritten: "Delivered x", flagged: false },
+        {
+          id: "a1",
+          original: "Did x",
+          rewritten: "Delivered x",
+          flagged: false,
+        },
         {
           id: "a2",
           original: "Did y",
@@ -85,7 +90,11 @@ describe("initReview", () => {
     const state = start();
 
     expect(
-      state.items.map(({ id, title, organization }) => ({ id, title, organization })),
+      state.items.map(({ id, title, organization }) => ({
+        id,
+        title,
+        organization,
+      })),
     ).toEqual([
       { id: "a", title: "Item A", organization: "Org A" },
       { id: "b", title: "Item B", organization: undefined },

@@ -159,16 +159,18 @@ describe("rewriteResultSchema", () => {
   it("rejects a bullet missing flagged", () => {
     const bullet = { id: "b-1", original: "a", rewritten: "b" };
     expect(
-      rewriteResultSchema.safeParse({ items: [{ id: "exp-1", bullets: [bullet] }] })
-        .success,
+      rewriteResultSchema.safeParse({
+        items: [{ id: "exp-1", bullets: [bullet] }],
+      }).success,
     ).toBe(false);
   });
 
   it("rejects a non-string rewritten", () => {
     const bullet = { id: "b-1", original: "a", rewritten: 42, flagged: false };
     expect(
-      rewriteResultSchema.safeParse({ items: [{ id: "exp-1", bullets: [bullet] }] })
-        .success,
+      rewriteResultSchema.safeParse({
+        items: [{ id: "exp-1", bullets: [bullet] }],
+      }).success,
     ).toBe(false);
   });
 

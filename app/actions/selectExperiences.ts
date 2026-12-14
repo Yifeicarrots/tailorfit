@@ -16,6 +16,10 @@ export async function selectExperiencesAction(
   jobDescription: unknown,
 ): Promise<SelectionOutcome> {
   return guardClaudeAction(claudeGuard, async (userId) =>
-    selectFromRequest(jobDescription, await listLibrary(db, userId), callClaude),
+    selectFromRequest(
+      jobDescription,
+      await listLibrary(db, userId),
+      callClaude,
+    ),
   );
 }

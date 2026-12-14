@@ -44,9 +44,27 @@ describe("summarize", () => {
     ]);
 
     expect(summary.fixtures).toEqual([
-      { name: "all found", picked: ["a", "b"], mustInclude: ["a"], recall: 1, precision: 0.5 },
-      { name: "fits nothing", picked: ["c"], mustInclude: [], recall: null, precision: 0 },
-      { name: "none found", picked: [], mustInclude: ["d", "e"], recall: 0, precision: null },
+      {
+        name: "all found",
+        picked: ["a", "b"],
+        mustInclude: ["a"],
+        recall: 1,
+        precision: 0.5,
+      },
+      {
+        name: "fits nothing",
+        picked: ["c"],
+        mustInclude: [],
+        recall: null,
+        precision: 0,
+      },
+      {
+        name: "none found",
+        picked: [],
+        mustInclude: ["d", "e"],
+        recall: 0,
+        precision: null,
+      },
     ]);
     expect(summary.averageRecall).toBe(0.5);
     expect(summary.averagePrecision).toBe(0.25);
@@ -55,7 +73,12 @@ describe("summarize", () => {
   it("meets the recall target at exactly 90%", () => {
     const labels = ids("exp", 10);
     const summary = summarize([
-      { name: "nine of ten", ok: true, picked: labels.slice(0, 9), mustInclude: labels },
+      {
+        name: "nine of ten",
+        ok: true,
+        picked: labels.slice(0, 9),
+        mustInclude: labels,
+      },
     ]);
 
     expect(summary.averageRecall).toBe(0.9);
@@ -65,7 +88,12 @@ describe("summarize", () => {
   it("misses the recall target just below 90%", () => {
     const labels = ids("exp", 100);
     const summary = summarize([
-      { name: "89 of 100", ok: true, picked: labels.slice(0, 89), mustInclude: labels },
+      {
+        name: "89 of 100",
+        ok: true,
+        picked: labels.slice(0, 89),
+        mustInclude: labels,
+      },
     ]);
 
     expect(summary.meetsRecallTarget).toBe(false);
@@ -74,7 +102,12 @@ describe("summarize", () => {
   it("counts a selector error as recall 0 with no precision", () => {
     const summary = summarize([
       { name: "found", ok: true, picked: ["a"], mustInclude: ["a"] },
-      { name: "failed", ok: false, error: "Claude returned an invalid selection response twice", mustInclude: ["b"] },
+      {
+        name: "failed",
+        ok: false,
+        error: "Claude returned an invalid selection response twice",
+        mustInclude: ["b"],
+      },
     ]);
 
     expect(summary.fixtures[1]).toEqual({

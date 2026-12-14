@@ -24,6 +24,8 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run lint
+      - name: Prettier check
+        run: npm run format:check
       - run: npm run typecheck
       - name: Unit tests with coverage (70% threshold on lib/)
         run: npm run test:coverage

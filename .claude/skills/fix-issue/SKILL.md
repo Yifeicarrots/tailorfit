@@ -6,6 +6,7 @@ description: Implement a TailorFit GitHub issue end to end with strict TDD. Use 
 # Implement GitHub issue $ARGUMENTS
 
 ## Steps
+
 1. Read the issue with `gh issue view $ARGUMENTS` and list its acceptance criteria as a checklist.
    - Check for existing work first: if the issue is closed, or `git log --oneline --grep "#$ARGUMENTS"` shows the work is already on `main`, report what exists (state, closing comment, related commits and files) and stop. Ignore matches for longer numbers, e.g. `#20` when the issue is `#2`.
 2. Setup: if `node_modules` is missing, run `npm ci`. If that fails because `package-lock.json` is out of sync with `package.json`, run `npm install` and tell me the lock file changed.
@@ -20,6 +21,7 @@ description: Implement a TailorFit GitHub issue end to end with strict TDD. Use 
 8. Report what changed, list the commits, and say what is not done.
 
 ## Constraints
+
 - Unit tests never call the real Claude API; use the mocked client.
 - Only change files this issue needs.
 - Never push, close the issue, or edit its checklist without asking me.

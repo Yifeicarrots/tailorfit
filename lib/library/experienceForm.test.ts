@@ -83,12 +83,16 @@ describe("bullet rows", () => {
 
   it("removes a row by id", () => {
     const form = formFromExperience(experience);
-    expect(removeBulletRow(form, "b-1").bullets).toEqual([experience.bullets[1]]);
+    expect(removeBulletRow(form, "b-1").bullets).toEqual([
+      experience.bullets[1],
+    ]);
   });
 
   it("never removes the last row", () => {
     const form = emptyForm(fakeNewId());
-    expect(removeBulletRow(form, "id-2").bullets).toEqual([{ id: "id-2", text: "" }]);
+    expect(removeBulletRow(form, "id-2").bullets).toEqual([
+      { id: "id-2", text: "" },
+    ]);
   });
 });
 
@@ -106,7 +110,10 @@ describe("experienceFromForm with valid input", () => {
       title: "  Software Engineering Intern  ",
       organization: " Maplewood Robotics ",
       bullets: [
-        { id: "b-1", text: "  Built a dashboard for warehouse robot telemetry " },
+        {
+          id: "b-1",
+          text: "  Built a dashboard for warehouse robot telemetry ",
+        },
         { id: "blank", text: "   " },
         { id: "b-2", text: "Cut test suite runtime from 12 to 4 minutes" },
       ],
@@ -130,7 +137,10 @@ describe("experienceFromForm with valid input", () => {
       current: true,
       endDate: "2025-08",
     });
-    expect(result).toEqual({ ok: true, experience: { ...experience, endDate: null } });
+    expect(result).toEqual({
+      ok: true,
+      experience: { ...experience, endDate: null },
+    });
   });
 });
 
@@ -173,7 +183,11 @@ describe("experienceFromForm with invalid input", () => {
 
   it("reports every problem at once", () => {
     expect(
-      errorsFor({ title: "", startDate: "", bullets: [{ id: "b-1", text: "" }] }),
+      errorsFor({
+        title: "",
+        startDate: "",
+        bullets: [{ id: "b-1", text: "" }],
+      }),
     ).toEqual({
       title: "Add a title.",
       startDate: "Pick a start month.",

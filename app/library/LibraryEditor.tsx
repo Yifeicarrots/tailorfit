@@ -23,14 +23,21 @@ type Editing = { mode: "add" | "edit"; values: ExperienceFormValues } | null;
 
 type LibraryOutcome = Awaited<ReturnType<typeof saveItemAction>>;
 
-export function LibraryEditor({ initialLibrary }: { initialLibrary: ExperienceLibrary }) {
+export function LibraryEditor({
+  initialLibrary,
+}: {
+  initialLibrary: ExperienceLibrary;
+}) {
   const [library, setLibrary] = useState<ExperienceLibrary>(initialLibrary);
   const [editing, setEditing] = useState<Editing>(null);
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
 
   // Runs a library action and shows the library as the database saved it.
-  function persist(action: () => Promise<LibraryOutcome>, onSaved?: () => void) {
+  function persist(
+    action: () => Promise<LibraryOutcome>,
+    onSaved?: () => void,
+  ) {
     startTransition(async () => {
       setError(null);
       try {
@@ -48,11 +55,15 @@ export function LibraryEditor({ initialLibrary }: { initialLibrary: ExperienceLi
   }
 
   function handleSave(experience: Experience) {
-    persist(() => saveItemAction(experience), () => setEditing(null));
+    persist(
+      () => saveItemAction(experience),
+      () => setEditing(null),
+    );
   }
 
   function handleDelete(item: Experience) {
-    if (!window.confirm(`Delete “${item.title}”? This can't be undone.`)) return;
+    if (!window.confirm(`Delete “${item.title}”? This can't be undone.`))
+      return;
     persist(
       () => deleteItemAction(item.id),
       () => {
@@ -85,7 +96,9 @@ export function LibraryEditor({ initialLibrary }: { initialLibrary: ExperienceLi
           <button
             type="button"
             className={primaryButton}
-            onClick={() => setEditing({ mode: "add", values: emptyForm(newId) })}
+            onClick={() =>
+              setEditing({ mode: "add", values: emptyForm(newId) })
+            }
           >
             Add an experience or project
           </button>
@@ -95,8 +108,8 @@ export function LibraryEditor({ initialLibrary }: { initialLibrary: ExperienceLi
       {library.length === 0 ? (
         <div className="flex flex-col items-start gap-3">
           <p className="text-zinc-600 dark:text-zinc-400">
-            Your library is empty. Add your first experience or project, or
-            load a fictional sample library to try the app.
+            Your library is empty. Add your first experience or project, or load
+            a fictional sample library to try the app.
           </p>
           <button
             type="button"
@@ -143,7 +156,10 @@ export function LibraryEditor({ initialLibrary }: { initialLibrary: ExperienceLi
                       type="button"
                       className={secondaryButton}
                       onClick={() =>
-                        setEditing({ mode: "edit", values: formFromExperience(item) })
+                        setEditing({
+                          mode: "edit",
+                          values: formFromExperience(item),
+                        })
                       }
                     >
                       Edit

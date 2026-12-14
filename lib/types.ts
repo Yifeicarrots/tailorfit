@@ -2,7 +2,9 @@ import { z } from "zod";
 
 // Shared contracts between both teammates. Do not change without asking first.
 
-const yearMonth = z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/, "Expected YYYY-MM");
+const yearMonth = z
+  .string()
+  .regex(/^\d{4}-(0[1-9]|1[0-2])$/, "Expected YYYY-MM");
 
 export const bulletSchema = z.object({
   id: z.string().min(1),

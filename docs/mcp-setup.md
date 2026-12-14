@@ -57,19 +57,20 @@ Session log: [`session-logs/11-playwright-demo.txt`](session-logs/11-playwright-
 
 The browser ran on its own profile, starting with empty localStorage, so it behaved like a first-time user. No step calls the Claude API: the library uses localStorage, and `/review` uses the fictional sample data in `lib/review/sampleRewrite.ts`.
 
-| Step | Tools used | Checked | Screenshot |
-|---|---|---|---|
-| Sign in as a demo user | `navigate`, `type`, `evaluate` | Welcome message, and the name saved under `tailorfit:userName` | [01](screenshots/mcp-01-sign-in.png) |
-| Save an empty library form | `click`, `snapshot` | A message per field, fields marked invalid, and a summary alert | [02](screenshots/mcp-02-library-validation.png) |
-| Add an experience and a current project | `fill_form`, `click`, `evaluate` | Saved JSON matches `experienceSchema`: `YYYY-MM` dates, `endDate: null` for current items, no empty `organization`, UUIDs | [03](screenshots/mcp-03-library-two-items.png) |
-| Edit an item, then reload | `fill_form`, `navigate`, `evaluate` | The edit persisted, and item and bullet IDs stayed the same (the selector and rewriter refer to them by ID) | [04](screenshots/mcp-04-library-after-edit-and-reload.png) |
-| Delete: cancel, then confirm | `click`, `handle_dialog`, `evaluate` | Cancel kept the item; confirm removed it from the screen and storage. The home page then said "1 saved item". | — |
-| Review: accept, edit, accept the flagged original | `click`, `type`, `snapshot` | Status labels, disabled buttons after accepting, the reviewed counter, and the flag reason | [05](screenshots/mcp-05-review-initial.png), [06](screenshots/mcp-06-review-accepted-and-edited.png) |
-| Review: final version | `snapshot` | Appears only at 5 of 5, with accepted rewrites, the edited text, and the flagged bullet's original | [07](screenshots/mcp-07-review-final-version.png) |
-| Phone width (390px) | `resize`, `evaluate` | No horizontal scrolling | [08](screenshots/mcp-08-review-phone-width.png) |
-| Whole session | `console_messages` | 0 errors, 0 warnings | — |
+| Step                                              | Tools used                           | Checked                                                                                                                   | Screenshot                                                                                           |
+| ------------------------------------------------- | ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| Sign in as a demo user                            | `navigate`, `type`, `evaluate`       | Welcome message, and the name saved under `tailorfit:userName`                                                            | [01](screenshots/mcp-01-sign-in.png)                                                                 |
+| Save an empty library form                        | `click`, `snapshot`                  | A message per field, fields marked invalid, and a summary alert                                                           | [02](screenshots/mcp-02-library-validation.png)                                                      |
+| Add an experience and a current project           | `fill_form`, `click`, `evaluate`     | Saved JSON matches `experienceSchema`: `YYYY-MM` dates, `endDate: null` for current items, no empty `organization`, UUIDs | [03](screenshots/mcp-03-library-two-items.png)                                                       |
+| Edit an item, then reload                         | `fill_form`, `navigate`, `evaluate`  | The edit persisted, and item and bullet IDs stayed the same (the selector and rewriter refer to them by ID)               | [04](screenshots/mcp-04-library-after-edit-and-reload.png)                                           |
+| Delete: cancel, then confirm                      | `click`, `handle_dialog`, `evaluate` | Cancel kept the item; confirm removed it from the screen and storage. The home page then said "1 saved item".             | —                                                                                                    |
+| Review: accept, edit, accept the flagged original | `click`, `type`, `snapshot`          | Status labels, disabled buttons after accepting, the reviewed counter, and the flag reason                                | [05](screenshots/mcp-05-review-initial.png), [06](screenshots/mcp-06-review-accepted-and-edited.png) |
+| Review: final version                             | `snapshot`                           | Appears only at 5 of 5, with accepted rewrites, the edited text, and the flagged bullet's original                        | [07](screenshots/mcp-07-review-final-version.png)                                                    |
+| Phone width (390px)                               | `resize`, `evaluate`                 | No horizontal scrolling                                                                                                   | [08](screenshots/mcp-08-review-phone-width.png)                                                      |
+| Whole session                                     | `console_messages`                   | 0 errors, 0 warnings                                                                                                      | —                                                                                                    |
 
 **What it found:**
+
 - Library error messages stay visible after you fix the fields, until you click Save again. A small UX issue.
 - The Next.js dev-tools button covers content at phone width. This only happens under `next dev`.
 

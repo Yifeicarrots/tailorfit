@@ -9,12 +9,19 @@ const draftSchema = z.object({
   selection: selectionResultSchema.nullable(),
 });
 
-export type Draft = { jobDescription: string; selection: SelectionResult | null };
+export type Draft = {
+  jobDescription: string;
+  selection: SelectionResult | null;
+};
 
 type Outcome = { ok: true } | { ok: false; error: string };
 
 // `draft` comes from a Server Action, so it is untrusted until parsed.
-export async function saveDraft(db: Db, userId: string, draft: unknown): Promise<Outcome> {
+export async function saveDraft(
+  db: Db,
+  userId: string,
+  draft: unknown,
+): Promise<Outcome> {
   const parsed = draftSchema.safeParse(draft);
   if (!parsed.success) {
     return { ok: false, error: "The job description or selection is invalid" };
@@ -27,13 +34,20 @@ export async function saveDraft(db: Db, userId: string, draft: unknown): Promise
        job_description = excluded.job_description,
        selection = excluded.selection,
        updated_at = excluded.updated_at`,
-    [userId, jobDescription, selection === null ? null : JSON.stringify(selection)],
+    [
+      userId,
+      jobDescription,
+      selection === null ? null : JSON.stringify(selection),
+    ],
   );
   return { ok: true };
 }
 
 export async function loadDraft(db: Db, userId: string): Promise<Draft | null> {
-  const { rows } = await db.query<{ job_description: string; selection: unknown }>(
+  const { rows } = await db.query<{
+    job_description: string;
+    selection: unknown;
+  }>(
     "select job_description, selection from tailoring_drafts where user_id = $1",
     [userId],
   );

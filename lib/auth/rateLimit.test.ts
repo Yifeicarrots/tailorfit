@@ -1,5 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { createMemoryRateLimitStore, createRateLimiter } from "@/lib/auth/rateLimit";
+import {
+  createMemoryRateLimitStore,
+  createRateLimiter,
+} from "@/lib/auth/rateLimit";
 
 const HOUR = 60 * 60 * 1000;
 

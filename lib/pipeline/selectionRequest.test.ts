@@ -17,13 +17,22 @@ const library: ExperienceLibrary = [
   },
 ];
 
-const jobDescription = "Front desk associate: greet guests and handle payments.";
-const validResponse = { selected: [{ id: "exp-cafe", reason: "Handles payments" }] };
+const jobDescription =
+  "Front desk associate: greet guests and handle payments.";
+const validResponse = {
+  selected: [{ id: "exp-cafe", reason: "Handles payments" }],
+};
 
 describe("selectFromRequest", () => {
   it("runs the selector on the given library and returns its result", async () => {
-    const callClaude = vi.fn<CallClaude>(async () => JSON.stringify(validResponse));
-    const outcome = await selectFromRequest(jobDescription, library, callClaude);
+    const callClaude = vi.fn<CallClaude>(async () =>
+      JSON.stringify(validResponse),
+    );
+    const outcome = await selectFromRequest(
+      jobDescription,
+      library,
+      callClaude,
+    );
     expect(outcome).toEqual({ ok: true, result: validResponse });
     expect(callClaude.mock.calls[0][1]).toContain("Juniper Street Cafe");
   });
@@ -54,7 +63,9 @@ describe("selectFromRequest — Claude errors", () => {
     const callClaude = vi.fn<CallClaude>(async () => {
       throw new Error("Claude response was cut off at max_tokens");
     });
-    expect(await selectFromRequest(jobDescription, library, callClaude)).toEqual({
+    expect(
+      await selectFromRequest(jobDescription, library, callClaude),
+    ).toEqual({
       ok: false,
       error: "Claude response was cut off at max_tokens",
     });
@@ -91,7 +102,10 @@ describe("selectFromRequest — size limits", () => {
   it("rejects a library over the size limit without calling Claude", async () => {
     const callClaude = validClaude();
     const huge: ExperienceLibrary = [
-      { ...library[0], bullets: [{ id: "cafe-1", text: "x".repeat(MAX_LIBRARY_CHARS) }] },
+      {
+        ...library[0],
+        bullets: [{ id: "cafe-1", text: "x".repeat(MAX_LIBRARY_CHARS) }],
+      },
     ];
     const outcome = await selectFromRequest(jobDescription, huge, callClaude);
     expect(outcome).toEqual({

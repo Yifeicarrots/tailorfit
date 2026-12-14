@@ -20,7 +20,10 @@ type ItemRow = {
 
 // Every query is scoped to one user and uses parameters, never string-built
 // SQL. Rows are checked with the shared Zod schema on the way out.
-export async function listLibrary(db: Db, userId: string): Promise<ExperienceLibrary> {
+export async function listLibrary(
+  db: Db,
+  userId: string,
+): Promise<ExperienceLibrary> {
   const { rows } = await db.query<ItemRow>(
     `select id, type, title, organization, start_date, end_date, bullets
        from library_items where user_id = $1 order by position`,
@@ -41,7 +44,11 @@ export async function listLibrary(db: Db, userId: string): Promise<ExperienceLib
 
 // Adds the item, or replaces the user's item with the same ID in place.
 // `item` comes from a Server Action, so it is untrusted until parsed.
-export async function saveItem(db: Db, userId: string, item: unknown): Promise<Outcome> {
+export async function saveItem(
+  db: Db,
+  userId: string,
+  item: unknown,
+): Promise<Outcome> {
   const parsed = experienceSchema.safeParse(item);
   if (!parsed.success) return { ok: false, error: "The item is invalid" };
   const value = parsed.data;
@@ -69,8 +76,15 @@ export async function saveItem(db: Db, userId: string, item: unknown): Promise<O
   return { ok: true };
 }
 
-export async function deleteItem(db: Db, userId: string, id: string): Promise<void> {
-  await db.query("delete from library_items where user_id = $1 and id = $2", [userId, id]);
+export async function deleteItem(
+  db: Db,
+  userId: string,
+  id: string,
+): Promise<void> {
+  await db.query("delete from library_items where user_id = $1 and id = $2", [
+    userId,
+    id,
+  ]);
 }
 
 // One statement, so it inserts the whole sample or nothing, and only when

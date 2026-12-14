@@ -6,3 +6,9 @@ evals/results/
 package-lock.json
 next-env.d.ts
 *.txt
+# Personal Claude Code settings (ignored by git globally, not by Prettier)
+.claude/settings.local.json
+# Skill v1 files are archived verbatim; see each skill's CHANGELOG.md
+.claude/skills/*/v1/
+# Eval fixtures hold the human-written mustInclude labels; never reformat them
+evals/fixtures/

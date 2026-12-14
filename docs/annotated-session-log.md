@@ -2,13 +2,13 @@
 
 This document walks through the Claude Code sessions behind Homework 4, with short excerpts and notes on what each one shows. The full, unedited transcripts are in `docs/session-logs/`:
 
-| Log | Covers |
-|---|---|
-| `01-claude-md-interview.txt` | `/init`, the CLAUDE.md interview, permissions |
+| Log                                    | Covers                                                                    |
+| -------------------------------------- | ------------------------------------------------------------------------- |
+| `01-claude-md-interview.txt`           | `/init`, the CLAUDE.md interview, permissions                             |
 | `02-shared-schemas-and-callclaude.txt` | Shared schemas, `callClaude`, merge conflict, removing the Status section |
-| `03-storage-and-demo-sign-in.txt` | Storage module (TDD) and demo sign-in |
-| `04-experience-library.txt` | Issue #2: Explore → Plan → Implement → Commit (Part 2) |
-| `05-experience-selector.txt` | Issue #3: strict TDD (Part 3), `/compact`, `claude --continue` |
+| `03-storage-and-demo-sign-in.txt`      | Storage module (TDD) and demo sign-in                                     |
+| `04-experience-library.txt`            | Issue #2: Explore → Plan → Implement → Commit (Part 2)                    |
+| `05-experience-selector.txt`           | Issue #3: strict TDD (Part 3), `/compact`, `claude --continue`            |
 
 Excerpts are trimmed for length. `…` marks removed text.
 
@@ -118,13 +118,13 @@ When we dropped Supabase to save time, Claude Code updated the PRD and CLAUDE.md
 
 ### 1.6 Context management
 
-| Strategy | Where it happened | Evidence |
-|---|---|---|
-| `/clear` | Before the interview, and between issues (#1 step 1, #1 step 2, #2, #3) | [Screenshot: `/clear`] |
-| `/compact` | Late in the long #3 session | [Screenshot: `/compact` → "Compacted"] |
-| `claude --continue` | After exiting the #3 session, resuming it from the terminal | [Screenshot: tab title `claude --continue` with restored conversation] |
-| Durable context in files | CLAUDE.md, `@docs/PRD.md`, exploration notes and plans in `docs/` | Commits below |
-| Removing the Status section | After a merge conflict in CLAUDE.md | `<hash> docs: remove Status section from CLAUDE.md to avoid merge conflicts` |
+| Strategy                    | Where it happened                                                       | Evidence                                                                     |
+| --------------------------- | ----------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
+| `/clear`                    | Before the interview, and between issues (#1 step 1, #1 step 2, #2, #3) | [Screenshot: `/clear`]                                                       |
+| `/compact`                  | Late in the long #3 session                                             | [Screenshot: `/compact` → "Compacted"]                                       |
+| `claude --continue`         | After exiting the #3 session, resuming it from the terminal             | [Screenshot: tab title `claude --continue` with restored conversation]       |
+| Durable context in files    | CLAUDE.md, `@docs/PRD.md`, exploration notes and plans in `docs/`       | Commits below                                                                |
+| Removing the Status section | After a merge conflict in CLAUDE.md                                     | `<hash> docs: remove Status section from CLAUDE.md to avoid merge conflicts` |
 
 After `/compact`, Claude Code re-read the two files it needed to keep working:
 

@@ -20,8 +20,14 @@ describe("sortLibrary", () => {
   it("puts current items first, then sorts by start date, newest first", () => {
     const old = item("old", { startDate: "2022-01", endDate: "2022-05" });
     const recent = item("recent", { startDate: "2025-06", endDate: "2025-08" });
-    const currentOld = item("currentOld", { startDate: "2021-09", endDate: null });
-    const currentNew = item("currentNew", { startDate: "2024-01", endDate: null });
+    const currentOld = item("currentOld", {
+      startDate: "2021-09",
+      endDate: null,
+    });
+    const currentNew = item("currentNew", {
+      startDate: "2024-01",
+      endDate: null,
+    });
     const sorted = sortLibrary([old, currentOld, recent, currentNew]);
     expect(sorted.map((i) => i.id)).toEqual([
       "currentNew",

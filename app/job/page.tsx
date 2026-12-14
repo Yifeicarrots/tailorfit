@@ -15,8 +15,8 @@ export default function JobPage() {
         <h1 className="text-2xl font-semibold">Tailor for a job</h1>
         <p className="text-zinc-600 dark:text-zinc-400">
           Paste the job description. TailorFit picks the most relevant items
-          from your library and explains why. Adjust the picks, then continue
-          to rewriting.
+          from your library and explains why. Adjust the picks, then continue to
+          rewriting.
         </p>
       </header>
       <Suspense fallback={<p className="text-zinc-500">Loading…</p>}>

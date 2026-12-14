@@ -37,7 +37,9 @@ function findLabelProblems(fixture: EvalFixture): string[] {
 function isUnlabeled(json: unknown, issues: z.ZodError["issues"]): boolean {
   const missingLabels =
     typeof json === "object" && json !== null && !("mustInclude" in json);
-  return missingLabels && issues.every((issue) => issue.path[0] === "mustInclude");
+  return (
+    missingLabels && issues.every((issue) => issue.path[0] === "mustInclude")
+  );
 }
 
 export function parseFixture(json: unknown): FixtureParseResult {

@@ -23,7 +23,10 @@ export async function rewriteFromRequest(
       error: "Select at least one item and enter a job description",
     };
   }
-  const size = checkRequestSize(parsed.data.experiences, parsed.data.jobDescription);
+  const size = checkRequestSize(
+    parsed.data.experiences,
+    parsed.data.jobDescription,
+  );
   if (!size.ok) return size;
   try {
     return await rewriteResume(parsed.data, callClaude);

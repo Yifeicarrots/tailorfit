@@ -1,4 +1,8 @@
-import type { Experience, ExperienceLibrary, SelectionResult } from "@/lib/types";
+import type {
+  Experience,
+  ExperienceLibrary,
+  SelectionResult,
+} from "@/lib/types";
 
 // SelectionResult needs a non-empty reason, so items the user adds get this one.
 export const MANUAL_REASON = "Added by you";

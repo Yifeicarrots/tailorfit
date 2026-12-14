@@ -7,7 +7,10 @@ const first: Migration = {
   name: "001_first",
   sql: "create table a (id int); create table b (id int);",
 };
-const second: Migration = { name: "002_second", sql: "create table c (id int);" };
+const second: Migration = {
+  name: "002_second",
+  sql: "create table c (id int);",
+};
 
 async function tables(pg: PGlite) {
   const { rows } = await pg.query<{ name: string }>(
@@ -27,7 +30,9 @@ describe("migrate", () => {
   it("skips migrations that were already applied", async () => {
     const pg = new PGlite();
     await migrate(pgliteDb(pg), [first]);
-    expect(await migrate(pgliteDb(pg), [first, second])).toEqual(["002_second"]);
+    expect(await migrate(pgliteDb(pg), [first, second])).toEqual([
+      "002_second",
+    ]);
     expect(await migrate(pgliteDb(pg), [first, second])).toEqual([]);
   });
 
@@ -39,6 +44,8 @@ describe("migrate", () => {
     };
     await expect(migrate(pgliteDb(pg), [first, broken])).rejects.toThrow();
     expect(await tables(pg)).toEqual(["a", "b", "schema_migrations"]);
-    expect(await migrate(pgliteDb(pg), [first, second])).toEqual(["002_second"]);
+    expect(await migrate(pgliteDb(pg), [first, second])).toEqual([
+      "002_second",
+    ]);
   });
 });

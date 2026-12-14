@@ -2,7 +2,10 @@ import Anthropic from "@anthropic-ai/sdk";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { callClaude, createCallClaude, type ClaudeClient } from "@/lib/claude";
 import { CLAUDE_MODEL } from "@/lib/config";
-import { buildSelectionPrompt, SELECTOR_SYSTEM_PROMPT } from "@/lib/pipeline/prompts";
+import {
+  buildSelectionPrompt,
+  SELECTOR_SYSTEM_PROMPT,
+} from "@/lib/pipeline/prompts";
 
 // callClaude builds its own SDK client from ANTHROPIC_API_KEY; replace the
 // SDK so that path runs without a network call.
@@ -111,7 +114,10 @@ describe("callClaude", () => {
     vi.stubEnv("ANTHROPIC_API_KEY", "");
     vi.stubEnv("TAILORFIT_FAKE_CLAUDE", "1");
     vi.stubEnv("VERCEL", "");
-    const text = await callClaude(SELECTOR_SYSTEM_PROMPT, buildSelectionPrompt([], "Any job"));
+    const text = await callClaude(
+      SELECTOR_SYSTEM_PROMPT,
+      buildSelectionPrompt([], "Any job"),
+    );
     expect(JSON.parse(text)).toEqual({ selected: [] });
   });
 

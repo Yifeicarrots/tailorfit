@@ -4,10 +4,16 @@ import { z } from "zod";
 import { getUserId } from "@/lib/auth/server";
 import { withUser } from "@/lib/auth/withUser";
 import { db } from "@/lib/db/client";
-import { deleteItem, fillWithSample, listLibrary, saveItem } from "@/lib/db/library";
+import {
+  deleteItem,
+  fillWithSample,
+  listLibrary,
+  saveItem,
+} from "@/lib/db/library";
 import type { ExperienceLibrary } from "@/lib/types";
 
-type LibraryOutcome = { ok: true; library: ExperienceLibrary } | { ok: false; error: string };
+type LibraryOutcome =
+  { ok: true; library: ExperienceLibrary } | { ok: false; error: string };
 
 // Each action works only on the signed-in user's rows and returns the
 // library as saved, so the screen always shows what the database holds.

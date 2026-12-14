@@ -14,8 +14,8 @@ export default function ReviewPage() {
         </Link>
         <h1 className="text-2xl font-semibold">Review your rewrites</h1>
         <p className="text-zinc-600 dark:text-zinc-400">
-          Compare each original bullet with its rewrite. Accept it or edit it
-          so it still sounds like you.
+          Compare each original bullet with its rewrite. Accept it or edit it so
+          it still sounds like you.
         </p>
       </header>
       <Suspense fallback={<p className="text-zinc-500">Loading…</p>}>

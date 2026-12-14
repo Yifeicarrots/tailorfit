@@ -9,8 +9,7 @@ import { buildSelectionPrompt, SELECTOR_SYSTEM_PROMPT } from "./prompts";
 import { checkSelectionIds } from "./validate";
 
 export type SelectionOutcome =
-  | { ok: true; result: SelectionResult }
-  | { ok: false; error: string };
+  { ok: true; result: SelectionResult } | { ok: false; error: string };
 
 const MAX_ATTEMPTS = 2;
 

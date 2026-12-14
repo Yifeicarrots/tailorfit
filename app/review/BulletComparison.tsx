@@ -46,7 +46,10 @@ export function BulletComparison({
 
   return (
     <div className="flex flex-col gap-8">
-      <p className="text-sm text-zinc-600 dark:text-zinc-400" aria-live="polite">
+      <p
+        className="text-sm text-zinc-600 dark:text-zinc-400"
+        aria-live="polite"
+      >
         {reviewed} of {allBullets.length} bullets reviewed
       </p>
 
