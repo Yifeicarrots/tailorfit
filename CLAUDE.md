@@ -86,6 +86,23 @@ Check every change against the items that apply to TailorFit:
 - **A09 Security Logging and Monitoring Failures**: log auth and rate-limit failures without personal data. Never log resume content, job descriptions, or Claude responses.
 - **A10 Server-Side Request Forgery**: the server only calls Anthropic and Neon. Never fetch a URL supplied by a user.
 
+## Definition of Done
+
+A change is done only when every item that applies is true:
+
+- **Tests**: `lib/` work went through red → green (→ refactor) commits; `npm test`, `npm run test:coverage` (thresholds met), `npm run lint`, `npm run format:check`, `npm run typecheck` and `npm run build` pass; a user-facing flow change has an E2E test or an updated one in `e2e/`.
+- **CI green** on the PR: checks, E2E, npm audit, Gitleaks and the Vercel preview.
+- **Security** (checked against the OWASP section above; run the `security-reviewer` agent for Server Actions, auth, `lib/claude.ts`, config or dependency changes):
+  - Gitleaks finds no secrets (pre-commit and CI); no keys in code, logs, fixtures, docs or session logs.
+  - `npm audit --audit-level=high` is clean, and any new dependency was approved first.
+  - Every Claude Server Action goes through `guardClaudeAction`; no path skips the session check or the hourly limit.
+  - Every database query is scoped to the signed-in user and parameterized; every row read and every Server Action argument is Zod-checked.
+  - No resume content, job descriptions or Claude responses in logs or error messages.
+  - The no-invention check and Zod validation are not weakened.
+- **Migrations are backward-compatible.** `vercel.json` applies migrations before the build and never rolls them back, and all PRs share the Neon `preview` branch, so a migration must work with both the old and the new code: add tables, nullable columns or columns with defaults; never drop, rename or tighten in the same PR that stops using something. Remove the old column or table in a later PR, after `main` no longer reads it. Never edit a migration that has been merged; add a new one.
+- **Review**: a branch and PR per issue, with a C.L.E.A.R. review comment and an AI disclosure (% AI-generated, tool, human review applied), and the user's OK before merging.
+- **Docs**: CLAUDE.md, the README or `docs/` updated when a command, rule or setup step changes.
+
 ## Testing
 
 - **Strict TDD** for everything in `lib/` (including `lib/db/`). Not required for UI components.
