@@ -40,9 +40,15 @@ jobs:
       - id: deploy
         # Non-interactive output is JSON; take the deployment URL from it.
         # Assign first: inside echo "$(...)" a failed deploy would go unnoticed.
+        # On failure, print Vercel's output: its errors are in the JSON, and
+        # piping straight into jq would hide them.
         shell: bash
         run: |
-          url=$(vercel deploy --yes --json | jq -er .deployment.url)
+          if ! out=$(vercel deploy --yes --json) || ! url=$(jq -er .deployment.url <<<"$out"); then
+            echo "::error::vercel deploy failed"
+            printf '%s\n' "$out" | head -c 4000
+            exit 1
+          fi
           echo "url=$url" >> "$GITHUB_OUTPUT"
       - run: vercel alias set "${{ steps.deploy.outputs.url }}" "$PREVIEW_ALIAS"
       - name: Comment the preview URL on the PR
